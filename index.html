@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LVL UP тренування</title>
-<meta name="claude:search" content="Домашній трекер тренувань у стилі гри з акцентом на схуднення: три тренування на тиждень, кардіо-дні, кроки і ціль ваги; силові вправи з власною вагою і турніком та кардіо-інтервали на 30–40 хвилин. Є рівні та досвід (XP), етапи складності з тестом для переходу, таймер тренування з фото-демонстраціями вправ, журнал ваги тіла, графіки прогресу та фото прогресу з порівнянням до і після.">
+<meta name="claude:search" content="Домашній трекер тренувань у стилі гри з акцентом на схуднення: три тренування на тиждень, кардіо-дні, кроки і ціль ваги; щоденник харчування з нормою калорій і білка, підрахунком страв текстом за базою домашньої кухні або по фото через Gemini і порадою, скільки лишилось на вечерю; силові вправи з власною вагою і турніком та кардіо-інтервали на 30–40 хвилин. Є рівні та досвід (XP), етапи складності з тестом для переходу, таймер тренування з фото-демонстраціями вправ, журнал ваги тіла, графіки прогресу та фото прогресу з порівнянням до і після.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -98,7 +98,7 @@ button.day{width:100%;min-height:58px;cursor:pointer;font:inherit}
 @media (prefers-reduced-motion:reduce){.demo .f2{animation:none;opacity:0}.xpbar i{transition:none}}
 
 /* nav */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;font-size:12px;font-weight:700;color:var(--mute);min-height:60px}
 nav.tabs button svg{width:24px;height:24px}
 nav.tabs button.on{color:var(--hot)}
@@ -181,6 +181,40 @@ label.f{display:block;margin:10px 0 4px;font-weight:700;font-size:14px}
 .test-it{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;margin:12px 0}
 .test-it .demo{aspect-ratio:4/3;border-radius:12px}
 .pass{color:var(--ok);font-weight:800}.fail{color:var(--bad);font-weight:800}
+
+/* nutrition */
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 6px}
+.seg button{background:var(--bg);border:2px solid var(--line);border-radius:12px;font-weight:700;font-size:13px;padding:6px 2px;color:var(--ink)}
+.seg button.on{background:var(--hot);border-color:var(--hot);color:#fff}
+textarea{resize:vertical;line-height:1.4}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.grid4 .stat{padding:8px}.grid4 .stat span{font-size:11px;line-height:1.25;display:block}
+.fsum{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.fsum b{display:block}
+.meter.bad i{background:var(--bad)}
+.hint.bad{background:var(--bad);color:#0f1013}
+.bars .b span i.over{background:var(--bad)}.bars .b span i.under{background:#5b6170}
+.bars.wide .b{grid-template-columns:62px minmax(0,1fr) 40px}
+.list .it.fe{align-items:center;gap:8px}
+.fe img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}
+.fe .fen{flex:1;text-align:left;display:block;padding:0;min-height:44px}
+.fe .fen b{display:block;font-weight:700;line-height:1.25}
+.fe .x,.fci .x{width:36px;flex:none;color:var(--mute);font-size:22px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.chips button{background:var(--card2);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;min-height:36px}
+.fci{display:grid;grid-template-columns:minmax(0,1fr) 76px 52px 36px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.fci.man{grid-template-columns:minmax(0,1fr) 84px 36px}
+.fci input{min-height:40px;padding:6px 8px;text-align:center}.fci.man input:first-child{text-align:left}
+.fci b{line-height:1.25}.fci b.k{text-align:right}
+.fres button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid var(--line);text-align:left;gap:10px}
+.fres button span:last-child{text-align:right;flex:none;max-width:55%}
+.spin{width:44px;height:44px;border:4px solid var(--line);border-top-color:var(--hot);border-radius:50%;animation:sp 1s linear infinite;margin:18px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:44px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:'▾';margin-left:auto;color:var(--mute);font-size:18px}
+details[open].card>summary::after{content:'▴'}
+.fprev{display:block;width:100%;max-height:40vh;object-fit:cover;border-radius:14px;margin:6px 0 10px}
 </style>
 </head>
 <body>
@@ -188,6 +222,7 @@ label.f{display:block;margin:10px 0 4px;font-weight:700;font-size:14px}
 <main id="view"><div class="wrap"><p style="padding:40px 0">Завантаження…</p></div></main>
 <nav class="tabs" id="tabs">
   <button data-a="tab" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Головна</button>
+  <button data-a="tab" data-v="food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17.5 3C15.5 3 14 6 14 9.5S15.5 14 17.5 14V21"/></svg>Їжа</button>
   <button data-a="tab" data-v="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Прогрес</button>
   <button data-a="tab" data-v="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>Фото</button>
   <button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Програма</button>
@@ -196,6 +231,7 @@ label.f{display:block;margin:10px 0 4px;font-weight:700;font-size:14px}
 <section class="ov" id="over" hidden></section>
 <div class="modal" id="modal" hidden><div class="box" id="mbox"></div></div>
 <input type="file" id="photoIn" accept="image/*" multiple hidden>
+<input type="file" id="mealIn" accept="image/*" hidden>
 <input type="file" id="importIn" accept="application/json,.json" hidden>
 
 <script>
@@ -331,7 +367,7 @@ const Store={
 };
 async function detect(){try{const c=new AbortController();setTimeout(()=>c.abort(),1500);const r=await fetch('/api/ping',{signal:c.signal,cache:'no-store'});SERVER=r.ok&&(await r.json()).app==='lvlup'}catch{SERVER=false}}
 
-const fresh=()=>({v:1,created:dkey(),xp:0,stage:0,maxStage:0,workouts:[],body:[],photos:[],tests:[],ach:{},rec:{},lastKg:{},active:null,steps:{},cardio:[],settings:{name:'',days:[0,2,4],sound:true,onboarded:false,goalKg:null,startKg:null,stepGoal:8000,deload:true},demo:false});
+const fresh=()=>({v:1,created:dkey(),xp:0,stage:0,maxStage:0,workouts:[],body:[],photos:[],tests:[],ach:{},rec:{},lastKg:{},active:null,steps:{},cardio:[],food:{},settings:{name:'',days:[0,2,4],sound:true,onboarded:false,goalKg:null,startKg:null,stepGoal:8000,deload:true,sex:'m',age:null,height:null,act:1.375,pace:20,kcalOwn:null},demo:false});
 let S=fresh(),tab='home',saveT;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>Store.save(S).catch(()=>toast('Не вдалося зберегти. Сервер на ПК запущений?')),250)}
 
@@ -442,6 +478,7 @@ function vHome(){
    <div class="grid2"><div class="stat"><b>${wc} / 3</b><span>силових тренувань</span></div><div class="stat"><b>${act}</b><span>активних хв · ціль 250</span></div></div>
    <div style="margin-top:14px">${vDay(selDay)}</div>
   </div>
+  ${foodCard()}
   ${goalHtml()}
   ${g?`<div class="card gate"><h2>Тест на етап ${g.s+2}: «${STAGES[g.s+1].n}»</h2>
    <p class="small">${g.ready?'Тест відкрито. Пройди його, коли почуваєшся свіжим, не одразу після тренування.':`Спершу ${GATE_WORKOUTS} тренувань на етапі ${g.s+1}: зроблено ${Math.min(g.done,GATE_WORKOUTS)}.`}</p>
@@ -511,7 +548,7 @@ function vMore(){const li=lvl(S.xp);
   ${STAGES[S.stage].cardio.map(c=>`<button class="exi" data-a="cinfo" data-v="${c}">${thumb(CARDIO[c].img,'кардіо')}<div><b>${esc(CARDIO[c].n)}</b><span>кардіо-інтервали</span></div></button>`).join('')}</div></div>`).join('')}
  <div class="card"><h2>Як побудована програма</h2>
   <p class="small">Тренування A і B чергуються, 3 рази на тиждень: розминка 4 хв, силове коло з 4 вправ з короткими паузами, кардіо-інтервали 8–12 хв, заминка 4 хв.</p>
-  <p class="small"><b>Акцент на схуднення.</b> Жир іде через дефіцит калорій. Силові в дефіциті зберігають і навіть нарощують мʼязи, тому худнеш саме за рахунок жиру. Кардіо і кроки додають витрату. Тиждень виглядає так:</p>
+  <p class="small"><b>Акцент на схуднення.</b> Жир іде через дефіцит калорій. Силові в дефіциті зберігають і навіть нарощують мʼязи, тому худнеш саме за рахунок жиру. Кардіо і кроки додають витрату. Норму калорій і щоденник їжі дивись у вкладці «Їжа». Тиждень виглядає так:</p>
   <div class="bars" style="margin:8px 0 12px"><div class="b"><small>Силові</small><span><i style="width:100%"></i></span><b>3×</b></div><div class="b"><small>Кардіо</small><span><i style="width:66%"></i></span><b>2×</b></div><div class="b"><small>Кроки</small><span><i class="full" style="width:100%"></i></span><b>щодня</b></div></div>
   <p class="small">Тобто 3 силові з кардіо, 2 кардіо-дні або прогулянки по 25–40 хв, щодня 8–10 тис. кроків. Разом 250+ активних хвилин на тиждень. Безпечний темп: 0,5–1% ваги на тиждень. Кожен 6-й тиждень розвантажувальний: на 1 коло менше, щоб тіло відновилось.</p>
   <p class="small">Основа: рекомендації ACSM для початківців (усе тіло 2–3 рази на тиждень, 8–12 повторів, 2–4 підходи, поступове збільшення навантаження) і ВООЗ 2020 (150+ хв помірної активності і силові 2+ дні на тиждень). Для схуднення ACSM радить 250+ хв активності на тиждень разом з дефіцитом калорій.</p>
@@ -529,12 +566,12 @@ function vMore(){const li=lvl(S.xp);
  </div>
  <p class="small muted" style="text-align:center">Фото вправ: free-exercise-db (public domain).</p></div>`}
 
-const VIEWS={home:vHome,prog:vProg,photo:vPhoto,more:vMore};
+const VIEWS={home:vHome,food:vFood,prog:vProg,photo:vPhoto,more:vMore};
 function render(){if(!S.settings.onboarded)return onboard();
  $('#tabs').hidden=false;$('#view').innerHTML=VIEWS[tab]();
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
  $('#demoBar').innerHTML=S.demo?`<div class="demo-banner"><span>Демо-дані для перегляду</span><button data-a="cleardemo">Почати з чистого аркуша</button></div>`:'';
- if(tab==='prog')drawWeight();if(tab==='photo')fillPhotos()}
+ if(tab==='prog')drawWeight();if(tab==='photo')fillPhotos();if(tab==='food')fillMealPh()}
 
 function onboard(){$('#tabs').hidden=true;$('#demoBar').innerHTML='';
  $('#view').innerHTML=`<section class="hero"><div class="wrap"><div class="lv" style="margin-bottom:14px"><span class="lvnum">1</span><small>рівень</small></div><h1>Тренування як гра</h1><p>Схуднення без втрати мʼязів: 3 силові з кардіо на тиждень по 30–40 хвилин, кардіо-дні і кроки. Рівні, досягнення, фото прогресу.</p></div></section>
@@ -668,7 +705,11 @@ function makeDemo(){S=fresh();S.demo=true;S.settings={name:'Орест',days:[0,
  S.rec={squat:{reps:20,kg:0},push:{reps:12,kg:0},pull:{reps:5,kg:0},core:{reps:30,kg:0},hinge:{reps:12,kg:0},lunge:{reps:12,kg:0},dip:{reps:12,kg:0},abs:{reps:12,kg:0}};S.settings.goalKg=75;S.settings.startKg=85;S.settings.stepGoal=8000;S.settings.deload=true;
  for(let i=0;i<14;i++){const k=dkey(addDays(new Date(),-i));S.steps[k]=[9200,7400,10300,8600,6100,8800,11200,5400,8300,9900,7900,8100,6600,9400][i]}
  for(let i=1;i<5;i++){const d=addDays(new Date(),-i*3-1);S.cardio.push({id:uid(),date:dkey(d),min:i%2?30:25,kind:i%2?'walk':'home'})}
- S.stage=1;S.maxStage=1;S.tests=[{date:dkey(start),to:1,pass:true,res:[]}];S.xp+=150;checkAch()}
+ S.stage=1;S.maxStage=1;S.tests=[{date:dkey(start),to:1,pass:true,res:[]}];S.xp+=150;
+ Object.assign(S.settings,{sex:'m',age:32,height:180,act:1.375,pace:20,kcalOwn:null});
+ const DM=[['b','вівсянка на молоці, банан, кава з молоком'],['l','тарілка борщу зі сметаною, 2 скибки чорного хліба, котлета з гречкою'],['s','яблуко, кефір'],['d','куряче філе, салат з огірків і помідорів']];
+ for(let i=0;i<10;i++){const k=dkey(addDays(new Date(),-i)),arr=[];DM.forEach(([m,t],j)=>{if(i===0&&j>1)return;if(i%3===1&&j===2)return;parseFood(t).items.forEach(x=>arr.push({id:uid(),m,n:x.n,g:x.g,k:itK(x),p:itP(x),src:'db',fid:x.fid,t:Date.now()-i*864e5+j}))});if(i%4===2)arr.push({id:uid(),m:'s',n:'Цукерка',g:30,k:135,p:1,src:'db',t:Date.now()-i*864e5+9});S.food[k]=arr}
+ checkAch()}
 
 /* ============ events ============ */
 const ACT={
@@ -704,7 +745,7 @@ const ACT={
  addphoto:()=>$('#photoIn').click(),
  viewphoto:id=>{viewing=id;viewPhoto(id)},
  export:async()=>{toast('Готую резервну копію…');const out={...S,photoData:{}};
-  if(!SERVER)for(const p of S.photos){try{const u=await Store.url(p.id);if(!u)continue;const b=await (await fetch(u)).blob();out.photoData[p.id]=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)})}catch{}}
+  if(!SERVER)for(const pid of [...S.photos.map(p=>p.id),...Object.values(S.food||{}).flat().filter(e=>e.ph).map(e=>e.ph)]){try{const u=await Store.url(pid);if(!u)continue;const b=await (await fetch(u)).blob();out.photoData[pid]=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)})}catch{}}
   const name='lvlup-backup-'+dkey()+'.json',blob=new Blob([JSON.stringify(out)],{type:'application/json'});
   try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:'LVL UP backup'});return}}catch(e){if(e?.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();toast(SERVER?'Файл збережено (фото лишаються на ПК)':'Файл збережено разом із фото')},
@@ -733,6 +774,426 @@ document.addEventListener('submit',e=>{
 $('#importIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.workouts))throw 0;const pd=d.photoData||{};delete d.photoData;for(const[id,u]of Object.entries(pd)){try{await Store.putPhoto(id,await (await fetch(u)).blob())}catch{}}S={...fresh(),...d,settings:{...fresh().settings,...d.settings}};selDay=dkey();save();render();toast('Дані імпортовано')}catch{toast('Це не файл резервної копії')}};
 addEventListener('resize',()=>{if(tab==='prog')drawWeight()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R&&!R.paused)onTick()});
+
+/* ============ nutrition ============ */
+const MEALS={b:'Сніданок',l:'Обід',d:'Вечеря',s:'Перекус'},MSPLIT={b:.25,l:.35,d:.3,s:.1};
+const ACTS=[[1.2,'Сидяча робота, мало руху (до 5 тис. кроків)'],[1.375,'Легка: 3 тренування на тиждень, 5–8 тис. кроків'],[1.55,'Помірна: 3 тренування і 8–10 тис. кроків щодня'],[1.725,'Висока: фізична робота або 12+ тис. кроків']];
+const PACES=[[15,'Мʼякий дефіцит, −15%'],[20,'Рекомендований дефіцит, −20%'],[25,'Швидкий дефіцит, −25%']];
+/* [id, назва, ккал/100 г, білок/100 г, порція г, підпис порції, вага 1 шт г, синоніми (основи слів, $ = точне слово)] */
+const FOODS=[
+['borsch','Борщ з мʼясом',55,2.5,350,'тарілка',0,'борщ|борщик|борщу$'],
+['borschp','Борщ пісний',38,1.2,350,'тарілка',0,'борщ пісн|пісн борщ|борщ мяс без'],
+['borschg','Зелений борщ з яйцем',45,2.5,350,'тарілка',0,'зелен борщ|щавл'],
+['chsoup','Курячий суп з локшиною',45,3,350,'тарілка',0,'куряч суп|суп куряч|курин суп|суп курин|суп курк|суп локшин|локшин суп|суп вермішел'],
+['broth','Бульйон курячий',20,2.5,300,'чашка',0,'бульйон|бульон|юшк'],
+['soup','Суп овочевий',45,2,350,'тарілка',0,'суп|супчик|супу$'],
+['pea','Гороховий суп',65,4,350,'тарілка',0,'горохов|суп горох'],
+['rassol','Розсольник',45,1.8,350,'тарілка',0,'розсольн|рассольн'],
+['solyanka','Солянка',70,4.5,350,'тарілка',0,'солянк'],
+['mushsoup','Грибний суп',35,1.5,350,'тарілка',0,'грибн суп|суп гриб|грибн юшк'],
+['kapusnyak','Капусняк',40,2,350,'тарілка',0,'капусняк|щі$|щи$'],
+['okroshka','Окрошка',60,3,350,'тарілка',0,'окрошк'],
+['creamsoup','Крем-суп',60,2,300,'тарілка',0,'суп пюре|крем суп'],
+['meatballsoup','Суп з фрикадельками',50,3.5,350,'тарілка',0,'фрикадел'],
+['fishsoup','Юшка рибна',40,4,350,'тарілка',0,'рибн суп|рибн юшк|юшк риб|уха$|уху$'],
+['varkart','Вареники з картоплею',170,4.5,250,'порція, 10 шт',25,'вареник|варенич|вареник картопл|вареник картошк'],
+['varsyr','Вареники з сиром',200,9,250,'порція, 10 шт',25,'вареник сир|вареник творог'],
+['varvysh','Вареники з вишнею',190,4,250,'порція, 10 шт',25,'вареник вишн|вареник ягод|вареник полуниц'],
+['varkap','Вареники з капустою',150,3.5,250,'порція, 10 шт',25,'вареник капуст'],
+['pelmeni','Пельмені',250,11,250,'порція',12,'пельмен'],
+['golubci','Голубці',120,6,300,'2 шт',150,'голубц|голубчик'],
+['deruny','Деруни',210,4,180,'3 шт',60,'дерун|драник'],
+['syrnyky','Сирники',220,13,150,'3 шт',50,'сирник|сырник'],
+['mlynci','Млинці',230,6,100,'2 шт',50,'млинц|млинчик|блин|налисник'],
+['mlynmeat','Млинці з мʼясом',210,10,180,'2 шт',90,'млинц мяс|млинц фарш|налисник мяс|блин мяс|млинчик мяс'],
+['mlynsyr','Млинці з сиром',200,9,180,'2 шт',90,'млинц сир|налисник сир|блин творог|млинчик сир'],
+['pyrizh','Пиріжок смажений',250,6,80,'шт',80,'пиріж|пирож'],
+['pyrizhb','Пиріжок печений',230,6,80,'шт',80,'пиріж печен|печен пиріж|пирож печен'],
+['pampushky','Пампушки з часником',330,8,80,'2 шт',40,'пампушк'],
+['pizza','Піца',250,11,240,'2 шматки',120,'піц|пицц|пиц'],
+['lasagna','Лазанья',170,9,300,'порція',0,'лазан'],
+['khachapuri','Хачапурі',280,11,200,'порція',0,'хачапур'],
+['lavash','Лаваш',270,9,60,'шматок',60,'лаваш'],
+['cutpork','Котлета',250,15,80,'шт',80,'котлет|биточ|битк'],
+['cutchick','Котлета куряча',190,17,80,'шт',80,'котлет куряч|куряч котлет|котлет курин|котлет курк|котлет індич'],
+['kiev','Котлета по-київськи',280,16,150,'шт',150,'котлет київськ|київськ котлет|київськ'],
+['chop','Відбивна свиняча',260,20,120,'шт',120,'відбивн|отбивн'],
+['chopchick','Відбивна куряча',190,24,120,'шт',120,'відбивн куряч|куряч відбивн|відбивн курк|відбивн курин'],
+['chbreast','Куряче філе',150,30,150,'порція',0,'філе|филе|куряч філе|курин філе|куряч грудк|грудк куряч|грудк|індичк|індик'],
+['chthigh','Курячі стегна',220,22,200,'2 шт',100,'стегн|стегенц|ніжк|окорочк|гомілк'],
+['chicken','Курка запечена',200,25,200,'порція',0,'курк|курочк|курятин|куриц'],
+['wings','Курячі крильця',240,22,150,'порція',35,'крил|крильц'],
+['liver','Печінка тушкована',160,20,150,'порція',0,'печінк|печенк'],
+['meat','Свинина тушкована',250,18,150,'порція',0,'свинин|мясо|мяса$|мясом$|тушкован мяс|свинина'],
+['beef','Яловичина тушкована',200,22,150,'порція',0,'яловичин|говядин|телятин'],
+['gulash','Гуляш з підливою',150,13,200,'порція',0,'гуляш|підлив'],
+['plov','Плов',190,7,300,'порція',0,'плов|плів$'],
+['plovch','Плов з куркою',160,9,300,'порція',0,'плов курк|плов куряч'],
+['pechenya','Печеня (картопля з мʼясом)',130,7,350,'порція',0,'печеня|печені$|печенею|жарк|картопл мяс|картошк мяс|тушкован картопл|картопл тушк'],
+['shashlyk','Шашлик',280,20,200,'порція',0,'шашлик|шашлык'],
+['fishfry','Риба смажена',200,19,150,'порція',0,'риб|рыб|минтай|хек|карась|короп|тілапі|смажен риб|риб смаж'],
+['fishbake','Риба запечена',130,21,150,'порція',0,'риб запеч|запечен риб|риб відвар|відварн риб|риб пар|риб духов'],
+['salmon','Лосось, сьомга',200,21,150,'порція',0,'лосос|сьомг|семг|форел|скумбрі'],
+['herring','Оселедець',220,18,60,'порція',0,'оселед|селедк|сельд'],
+['tuna','Тунець консервований',100,23,100,'порція',0,'тунец|тунц'],
+['shrimp','Креветки',95,20,150,'порція',0,'кревет'],
+['sausage','Сосиски',260,11,100,'2 шт',50,'сосис|сардельк'],
+['kovbvar','Ковбаса варена',260,12,40,'2 скибки',20,'ковбас|колбас|докторськ'],
+['kovbkop','Ковбаса копчена',400,16,30,'3 скибки',10,'ковбас копч|копчен ковбас|колбас копч|копчен колбас|сервелат|салямі|салями|кабанос'],
+['ham','Шинка',180,18,40,'2 скибки',20,'шинк|ветчин|балик|буженин'],
+['salo','Сало',770,2.5,30,'2 скибки',15,'сало$|сала$|салом$|салу$|бекон|шкварк'],
+['burger','Бургер',250,12,220,'шт',220,'бургер|гамбургер|чізбургер'],
+['shaurma','Шаурма',220,10,400,'шт',400,'шаурм|шаверм|шаварм'],
+['hotdog','Хот-дог',260,9,150,'шт',150,'хот дог|хотдог'],
+['fries','Картопля фрі',310,3.5,120,'порція',0,'картопл фрі|картошк фри|фрі$|фри$'],
+['nuggets','Нагетси',270,15,120,'6 шт',20,'нагетс|наггетс'],
+['mash','Картопляне пюре',100,2.2,200,'порція',0,'пюре|картопл пюре|товчен|толчен'],
+['potboil','Картопля відварна',80,2,200,'порція',70,'картопл|картошк|картопл відвар|відварн картопл|бараболя'],
+['potfry','Картопля смажена',190,3,200,'порція',0,'смажен картопл|картопл смаж|жарен картошк|картошк жарен|смажен картошк'],
+['potbake','Картопля запечена',120,2.5,200,'порція',0,'запечен картопл|картопл запеч|печен картопл|картопл печ|картопл духов|картопл селянськ|картопл часник'],
+['buckwheat','Гречка',110,4,200,'порція',0,'гречк|гречан|гречнев'],
+['rice','Рис',130,2.7,180,'порція',0,'рис'],
+['pasta','Макарони',150,5,200,'порція',0,'макарон|спагет|вермішел|рожк|ріжк|спіральк|паста$|пасту$|пасти$|локшин'],
+['pastafl','Макарони по-флотськи',200,9,250,'порція',0,'макарон флотськ|флотськ'],
+['oatw','Вівсянка на воді',80,3,250,'тарілка',0,'вівсян|овсян|геркулес'],
+['oatm','Вівсянка на молоці',110,4,250,'тарілка',0,'вівсян молок|вівсянк молоц|овсянк молок|молочн каш|каш молок|каш молоц'],
+['millet','Пшоняна каша',100,3,250,'тарілка',0,'пшон|пшен'],
+['porridge','Каша',100,3,250,'тарілка',0,'каш'],
+['bulgur','Булгур, кускус',85,3,200,'порція',0,'булгур|кускус'],
+['manna','Манна каша',100,3,250,'тарілка',0,'манн|манк'],
+['perlovka','Перлова або ячна каша',105,3,200,'порція',0,'перлов|ячн|ячк'],
+['cabbage','Капуста тушкована',60,2,200,'порція',0,'капуст|тушкован капуст|капуст тушк|тушен капуст|бігус'],
+['beans','Квасоля тушкована',120,7,200,'порція',0,'квасол|фасол|лобіо'],
+['vegstew','Овочеве рагу',70,2,250,'порція',0,'рагу|овоч тушк|тушкован овоч|соте|лечо'],
+['peas','Горошок консервований',55,3.5,100,'порція',0,'горошок|горошк'],
+['corn','Кукурудза консервована',80,2.5,100,'порція',0,'кукурудз|кукуруз'],
+['mushfry','Гриби смажені',120,3.5,150,'порція',0,'гриб|печериц|шампіньйон|шампиньон|опеньк|лисичк'],
+['olivier','Олівʼє',190,5,200,'порція',0,'олівє|олівье|оливье|олів|салат олів'],
+['shuba','Оселедець під шубою',190,6,200,'порція',0,'шуб|оселед шуб|салат шуб'],
+['vinegret','Вінегрет',90,1.6,200,'порція',0,'вінегрет|винегрет|салат вінегрет'],
+['vegsalad','Салат з огірків і помідорів з олією',70,1,200,'порція',0,'салат|салатик|салат огір|салат помід|салат огір помід|салат помід огір|овоч салат|салат овоч|салат сметан'],
+['mayosalad','Салат з майонезом',200,5,150,'порція',0,'салат майонез|майонезн салат'],
+['cabsalad','Салат з капусти',60,1.5,200,'порція',0,'салат капуст|капуст салат|капустян салат'],
+['crab','Крабовий салат',180,5,150,'порція',0,'крабов|краб|салат крабов|крабов салат'],
+['caesar','Салат Цезар',190,9,200,'порція',0,'цезар|салат цезар|цезар салат'],
+['greek','Грецький салат',100,3,200,'порція',0,'грецьк салат|салат грецьк|грецк'],
+['koreancarrot','Морква по-корейськи',120,1.2,100,'порція',0,'корейськ|моркв корейськ'],
+['vegfresh','Свіжі овочі',20,1,200,'порція',0,'овоч|нарізк|перец солодк|болгарськ перец|редиск|зелень$'],
+['cucumber','Огірок',15,0.8,120,'шт',120,'огір|огурц|огурец|огурч'],
+['tomato','Помідор',20,0.9,120,'шт',120,'помідор|помидор|томат|черрі'],
+['carrot','Морква',35,1.3,100,'шт',100,'моркв|морков'],
+['pickles','Солоні огірки або помідори',15,0.8,100,'порція',60,'солон огір|солен огір|огір солон|мариновані|маринован|квашен|малосол|огірк бочк'],
+['bread','Хліб білий',260,8,30,'скибка',30,'хліб|хлеб|хлібин|хлібчик'],
+['rye','Хліб чорний',220,6.5,30,'скибка',30,'чорн хліб|хліб чорн|житн|бородинськ|черн хлеб|хлеб черн|цільнозерн хліб|хліб цільнозерн'],
+['baton','Батон',260,7.5,25,'скибка',25,'батон|багет'],
+['crisp','Хлібці',350,10,20,'2 шт',10,'хлібц|хлебц'],
+['bun','Булочка солодка',330,8,80,'шт',80,'булочк|булк|круасан|пончик|плюшк|ватрушк|рогалик|слойк'],
+['sandwich','Бутерброд з ковбасою або сиром',280,10,60,'шт',60,'бутерброд|канапк|сендвіч|сэндвич|тост'],
+['sandbut','Бутерброд з маслом',380,6,40,'шт',40,'бутерброд масл|хліб масл'],
+['egg','Яйце',140,12.6,50,'шт',50,'яйц|яєц|яйко|яєчк'],
+['eggfry','Яєчня з 2 яєць',190,13,110,'порція',0,'яєчн|глазун|яичниц'],
+['omelet','Омлет',150,10,150,'порція',0,'омлет'],
+['tvorog5','Сир кисломолочний 5%',120,17,150,'порція',0,'кисломолочн|творог|сир сметан|сирок кисломол'],
+['tvorog0','Сир кисломолочний знежирений',75,16,150,'порція',0,'знежир сир|сир знежир|обезжир|нежирн сир|сир нежирн|сир 0'],
+['cheese','Сир твердий',360,25,30,'2 скибки',15,'сир|сыр|голланд|гауд|моцарел|пармезан|бринз|фет$|фета|сулугун'],
+['syrok','Сирок глазурований',400,8,45,'шт',45,'сирок|сирки|сирочок'],
+['smetana','Сметана',200,2.8,20,'ложка',20,'сметан'],
+['mayo','Майонез',620,0.5,15,'ложка',15,'майонез|майонезом'],
+['butter','Масло вершкове',740,0.5,10,'шматочок',10,'масл|вершков масл'],
+['oil','Олія',900,0,14,'ложка',14,'олія$|олії$|олією$|олію$|рослинн олі|соняшник олі|оливков олі|подсолнечн|растительн масл'],
+['milk','Молоко',52,2.8,250,'склянка',0,'молок'],
+['kefir','Кефір, ряжанка',50,2.9,250,'склянка',0,'кефір|кефир|ряжанк|айран|простокваш|кисляк|йогурт питн'],
+['yogurt','Йогурт',75,4,150,'порція',0,'йогурт|йогурту$'],
+['icecream','Морозиво',230,3.5,80,'шт',80,'морозив|мороженое|пломбір|ескімо'],
+['apple','Яблуко',50,0.4,180,'шт',180,'яблук|яблоч|яблок'],
+['banana','Банан',90,1.1,120,'шт',120,'банан'],
+['orange','Апельсин',45,0.9,180,'шт',180,'апельсин'],
+['mandarin','Мандарин',40,0.8,80,'шт',80,'мандарин'],
+['pear','Груша',50,0.4,170,'шт',170,'груш'],
+['grape','Виноград',70,0.6,150,'порція',0,'виноград'],
+['berries','Ягоди',45,1,150,'порція',0,'ягід|ягод|полуниц|клубник|малин|чорниц|вишн|черешн|смородин'],
+['melon','Кавун або диня',35,0.6,300,'шматок',300,'кавун|арбуз|дин$|дині$|диню$|дыня'],
+['kiwi','Ківі',50,1,75,'шт',75,'ківі|киви'],
+['persimmon','Хурма',70,0.5,200,'шт',200,'хурм'],
+['fruit','Фрукт',50,0.5,150,'шт',150,'фрукт'],
+['dried','Сухофрукти',280,2.5,40,'жменя',0,'сухофрукт|кураг|чорнослив|родзинк|изюм|фінік|финик'],
+['choc','Шоколад',540,6,25,'чверть плитки',5,'шоколад'],
+['candy','Цукерка',450,4,15,'шт',15,'цукерк|цукерок|конфет'],
+['cookie','Печиво',450,7,40,'3 шт',13,'печив|печенье|печенюшк|крекер'],
+['cake','Торт або тістечко',380,5,100,'шматок',100,'торт|тістечк|пирожн|наполеон|медовик|чізкейк'],
+['pie','Пиріг солодкий',300,5,100,'шматок',100,'пиріг|пирог|шарлотк|кекс|маффін|рулет'],
+['waffles','Вафлі',530,5,30,'2 шт',15,'вафл'],
+['nuts','Горіхи',620,18,30,'жменя',0,'горіх|горішк|орех|арахіс|арахис|мигдал|миндал|фундук|кешю'],
+['seeds','Насіння',580,20,30,'жменя',0,'насінн|семечк|семки'],
+['chips','Чіпси, сухарики',540,6,50,'пів пачки',0,'чіпс|чипс|сухарик|кірієшк|кириешк'],
+['honey','Мед',320,0.3,10,'ч. ложка',10,'мед$|меду$|медом$|медок'],
+['sugar','Цукор',400,0,5,'ч. ложка',5,'цукр|цукор|сахар'],
+['jam','Варення, джем',270,0.4,20,'ложка',20,'варення|варенн|джем|повидл|конфітюр'],
+['halva','Халва',520,12,50,'порція',0,'халв'],
+['zefir','Зефір, мармелад',320,1,35,'шт',35,'зефір|зефир|пастил|мармелад'],
+['coffeemilk','Кава з молоком і цукром',30,1,250,'чашка',0,'кав молок|кофе молок|кав цукр|кав вершк|розчинн кав|3 в 1'],
+['coffee','Кава чорна без цукру',2,0.2,200,'чашка',0,'кав|кофе|еспресо|американо'],
+['cappuccino','Капучино або лате',45,2.4,300,'чашка',0,'капучин|лате|латте|раф$|флет'],
+['teasugar','Чай з цукром',16,0,250,'чашка',0,'чай$ цукр|солодк чай$|чай$ мед|чаю$ цукр|чай$ варен'],
+['tea','Чай без цукру',1,0,250,'чашка',0,'чай$|чаю$|чаєм$|чайок|чайку$'],
+['juice','Сік',45,0.5,250,'склянка',0,'сік|соку$|сок$|нектар|фреш|яблучн сік|апельсинов сік|томатн сік'],
+['cola','Кола або солодка газована вода',42,0,330,'банка',0,'кол$|коли$|колу$|кока|пепс|фант|спрайт|газованк|газировк|лимонад|енергетик'],
+['compote','Компот, узвар',45,0.2,250,'склянка',0,'компот|узвар|морс|кисіль|кисел'],
+['beer','Пиво',43,0.5,500,'пляшка',0,'пиво|пива$|пивом$|пивк'],
+['wine','Вино',80,0.1,150,'келих',0,'вин$|вина$|вино$|вином$|шампан|ігрист'],
+['vodka','Горілка, коньяк',235,0,50,'чарка',0,'горілк|водк|коньяк|віск|виск|самогон|настоянк'],
+['water','Вода',0,0,250,'склянка',0,'вод$|води$|воду$|водою$|мінералк'],
+['kvass','Квас',30,0.2,500,'пляшка',0,'квас'],
+['protein','Протеїн, 1 мірна ложка',400,80,30,'порція',0,'протеїн|протеин|протеинов|протеїнов']];
+const FD={};FOODS.forEach(f=>FD[f[0]]=f);
+const ALI=[];FOODS.forEach(f=>f[7].split('|').forEach(a=>{const st=a.trim().split(/\s+/).filter(Boolean);if(st.length)ALI.push({f,st,len:st.reduce((x,s)=>x+s.replace('$','').length,0)})}));
+ALI.sort((a,b)=>b.st.length-a.st.length||b.len-a.len);
+const stemHit=(w,s)=>s.endsWith('$')?w===s.slice(0,-1):w.startsWith(s);
+const NUMW={один:1,одна:1,одну:1,одне:1,одного:1,два:2,дві:2,двох:2,три:3,трьох:3,чотири:4,пять:5,шість:6,сім:7,вісім:8,девять:9,десять:10,пару:2,пара:2,кілька:2,декілька:2,пів:.5,половина:.5,половину:.5,половинку:.5,півтора:1.5,півтори:1.5};
+const UNITS=[['г$','g'],['гр$','g'],['грам','g'],['кг$','kg'],['кілограм','kg'],['мл$','g'],['мілілітр','g'],['л$','l'],['літр','l'],['шт$','pc'],['штук','pc'],['скиб','pc'],['шмат','pc'],['кусок','pc'],['кусоч','pc'],['кусочк','pc'],['ч$','tsp'],['чайн','tsp'],['ложеч','tsp'],['ложк','sp'],['тарілк','plate'],['тарелк','plate'],['миск','plate'],['порці','plate'],['порц','plate'],['склянк','cup'],['стакан','cup'],['чашк','cup'],['чашечк','cup'],['кружк','cup'],['горнят','cup'],['жмен','hand'],['банк','can'],['пляшк','bottle'],['бутилк','bottle'],['келих','glass'],['бокал','glass'],['чарк','shot'],['рюмк','shot'],['пачк','pack']];
+const MODS=[['велик',1.4],['здоров',1.4],['маленьк',.6],['невелик',.7],['трох',.5],['трішк',.5],['небагат',.5]];
+const STOP=new Set('з із зі зо с со в у на по до для від і й та а або чи ще ну я ми мені їв їла їли зїв зїла зїли поїв поїла випив випила пив пила було був була були це так десь приблизно майже біля мабуть сніданок сніданку обід обіду обідав вечеря вечерю вечері вечеряв перекус перекусив перекусила завтрак ужин обед домашній домашня домашні домашнє домашнього домашню свіжий свіжа свіжі гарячий смачний смачна дружина жінка приготувала зробила мамин мамина також потім зранку вдень ввечері сьогодні вчора разом повна повну повний плюс ще'.split(' '));
+const CONJ=new Set('і й та а плюс також ще з із зі зо with and'.split(' '));
+const normT=t=>String(t).toLowerCase().replace(/[’ʼ'`"]/g,'').replace(/ё/g,'е').replace(/(\d),(\d)/g,'$1.$2');
+function unitOf(w){for(const[s,u]of UNITS)if(stemHit(w,s))return u;return null}
+function qtyOf(w){if(/^\d/.test(w))return{n:+w};if(w in NUMW)return{n:NUMW[w]};
+ if(w.startsWith('пів')&&w.length>4){const u=unitOf(w.slice(3));if(u)return{n:.5,u}}
+ const u=unitOf(w);if(u)return{u};for(const[m,k]of MODS)if(w.startsWith(m))return{m:k};return null}
+function gramsOf(f,q){const n=q.n??1,m=q.m??1,lab=f[5];let g;
+ switch(q.u){case'g':g=n;break;case'kg':case'l':g=n*1000;break;case'pc':g=n*(f[6]||f[4]);break;
+  case'sp':g=n*(lab==='ложка'?f[4]:15);break;case'tsp':g=n*(lab==='ч. ложка'?f[4]:5);break;
+  case'plate':g=n*f[4];break;case'cup':g=n*250;break;case'hand':g=n*30;break;case'can':g=n*330;break;case'bottle':g=n*500;break;case'glass':g=n*150;break;case'shot':g=n*50;break;case'pack':g=n*f[4]*2;break;
+  default:g=q.n!=null?n*(f[6]||f[4]):f[4]}
+ return Math.max(1,Math.round(g*m))}
+const mkItem=(f,g)=>({fid:f[0],n:f[1],g,kpg:f[2]/100,ppg:f[3]/100});
+function parseFood(text){const items=[],unknown=[];
+ for(const seg0 of normT(text).split(/[,;+\n]+/)){const seg=seg0.trim();if(!seg)continue;
+  const raw=seg.match(/[a-zа-яіїєґ]+|\d+(?:\.\d+)?/g)||[],ws=[],cb=[];let conj=false;
+  for(let i=0;i<raw.length;i++){const w=raw[i];if(w==='без'){i++;continue}if(CONJ.has(w))conj=true;if(STOP.has(w)||CONJ.has(w))continue;ws.push(w);cb.push(conj);conj=false}
+  if(!ws.length)continue;
+  const used=ws.map(()=>false),hits=[];
+  for(const a of ALI){const n=a.st.length;for(let i=0;i+n<=ws.length;i++){let ok=true;for(let j=0;j<n;j++)if(used[i+j]||!stemHit(ws[i+j],a.st[j])){ok=false;break}
+   if(ok){hits.push({i,n,f:a.f,q:{}});for(let j=0;j<n;j++)used[i+j]=true}}}
+  if(!hits.length){if(ws.some(w=>w.length>=3&&!qtyOf(w)))unknown.push(seg0.trim());continue}
+  hits.sort((x,y)=>x.i-y.i);const at=new Map(hits.map(h=>[h.i,h]));let pend={},prev=null;
+  const empty=q=>q.n==null&&!q.u&&q.m==null,has=p=>p.n!=null||p.u||p.m!=null;
+  for(let i=0;i<ws.length;i++){const h=at.get(i);
+   if(h){if(has(pend)){if(cb[i]&&prev&&empty(prev.q))prev.q=pend;else h.q=pend}pend={};prev=h;i+=h.n-1;continue}
+   if(used[i])continue;const x=qtyOf(ws[i]);if(!x)continue;
+   if(x.n!=null&&pend.n==null)pend.n=x.n;if(x.u&&(!pend.u||(pend.u==='tsp'&&x.u==='sp')))pend.u=pend.u==='tsp'?'tsp':x.u;if(x.m!=null)pend.m=x.m;
+   if(prev&&['g','kg','l'].includes(pend.u)&&empty(prev.q)){prev.q=pend;pend={}}}
+  if(prev&&has(pend)&&empty(prev.q))prev.q=pend;
+  for(const h of hits)items.push(mkItem(h.f,gramsOf(h.f,h.q)))}
+ return{items,unknown}}
+function searchFood(q){q=normT(q).trim();if(q.length<2)return[];const ws=q.split(/\s+/),sc=[];
+ for(const f of FOODS){const nm=normT(f[1]);let s=nm.startsWith(q)?3:nm.includes(q)?2:0;
+  if(!s)for(const a of f[7].split('|')){const st=a.split(/\s+/)[0].replace('$','');if(ws.some(w=>w.length>=2&&(w.startsWith(st)||st.startsWith(w)))){s=1;break}}
+  if(s)sc.push([f,s])}
+ return sc.sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0])}
+const itK=x=>x.man?Math.max(0,Math.round(+x.k||0)):Math.round((x.g||0)*x.kpg);
+const itP=x=>x.man?Math.max(0,Math.round(+x.p||0)):Math.round((x.g||0)*x.ppg);
+const dayFood=k=>(S.food||{})[k]||[];
+const dayTot=k=>dayFood(k).reduce((a,e)=>({k:a.k+(e.k||0),p:a.p+(e.p||0)}),{k:0,p:0});
+const avgOf=a=>a.reduce((x,y)=>x+y,0)/(a.length||1);
+const r50=x=>Math.round(x/50)*50;
+function nutr(){const st=S.settings,kg=latestKg(S);if(!kg||!st.age||!st.height)return null;
+ const bmr=10*kg+6.25*st.height-5*st.age+(st.sex==='f'?-161:5),tdee=bmr*(st.act||1.375),floor=st.sex==='f'?1200:1500;
+ const calc=r50(Math.max(floor,tdee*(1-(st.pace||20)/100))),target=st.kcalOwn||calc,pk=st.goalKg&&st.goalKg<kg?st.goalKg:kg;
+ return{bmr:Math.round(bmr),tdee:Math.round(tdee),calc,target,protein:Math.round(1.8*pk/5)*5,pmin:Math.round(1.6*pk),kgw:(tdee-target)*7/7700,kg,floor}}
+function realTdee(n){if(!n)return null;const days=[];for(let i=1;i<=21;i++){const t=dayTot(dkey(addDays(new Date(),-i))).k;if(t>=800)days.push(t)}if(days.length<10)return null;
+ const lo=dkey(addDays(new Date(),-21)),b=sortedBody(S).filter(x=>x.date>=lo);if(b.length<3)return null;
+ const t0=parseD(b[0].date)/864e5,xs=b.map(x=>parseD(x.date)/864e5-t0),ys=b.map(x=>x.kg);if(xs.at(-1)<10)return null;
+ const mx=avgOf(xs),my=avgOf(ys),sl=xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/xs.reduce((a,x)=>a+(x-mx)**2,0);
+ const intake=Math.round(avgOf(days)),real=Math.round(intake-sl*7700);return{intake,real,week:sl*7,days:days.length,next:r50(Math.max(n.floor,real*(1-(S.settings.pace||20)/100)))}}
+function foodStreak(s){let best=0,run=0,prev=null;for(const k of Object.keys(s.food||{}).filter(k=>(s.food[k]||[]).length).sort()){run=prev&&dkey(addDays(parseD(prev),1))===k?run+1:1;best=Math.max(best,run);prev=k}return best}
+function daysInTarget(s){const n=nutr();if(!n)return 0;const t=dkey();return Object.keys(s.food||{}).filter(k=>{if(k>=t)return false;const x=(s.food[k]||[]).reduce((a,e)=>a+(e.k||0),0);return x>=n.target*.85&&x<=n.target*1.05}).length}
+ACH.push({id:'food1',n:'Щоденник їжі',d:'Перший запис їжі',t:s=>Object.values(s.food||{}).some(a=>a.length)},
+ {id:'food7',n:'Під контролем',d:'Записувати їжу 7 днів поспіль',t:s=>foodStreak(s)>=7},
+ {id:'kcal5',n:'Точно в ціль',d:'5 днів у нормі калорій',t:s=>daysInTarget(s)>=5});
+const COMBOS=[[['chbreast',150],['buckwheat',150],['vegsalad',150]],[['cutchick',160],['mash',150],['vegfresh',150]],[['fishbake',150],['potboil',150],['vegfresh',150]],[['borsch',350],['rye',30]],[['golubci',300],['smetana',20]],[['omelet',150],['vegfresh',200]],[['tvorog5',200],['apple',150]],[['egg',100],['vegfresh',200]],[['kefir',250],['apple',150]],[['vegfresh',250],['kefir',250]]];
+function dinnerIdeas(rem){return COMBOS.map(c=>({c,k:Math.round(c.reduce((a,[id,g])=>a+g*FD[id][2]/100,0))})).filter(x=>x.k<=rem+30).sort((a,b)=>b.k-a.k).slice(0,2)
+ .map(x=>x.c.map(([id,g])=>`${FD[id][1].replace(/\s*\(.*\)/,'').toLowerCase()} ${g} г`).join(' + ')+` ≈ ${x.k} ккал`)}
+function frequent(){const m=new Map(),lim=dkey(addDays(new Date(),-30));
+ for(const[k,arr]of Object.entries(S.food||{})){if(k<lim)continue;for(const e of arr){const x=m.get(e.n)||{c:0,e};x.c++;if((e.t||0)>=(x.e.t||0))x.e=e;m.set(e.n,x)}}
+ return[...m.values()].sort((a,b)=>b.c-a.c).slice(0,8).map(x=>x.e)}
+
+/* ---- Gemini ---- */
+const GK='lvlup_gkey',GM='lvlup_gmodels',GL='lvlup_glast',GAPI='https://generativelanguage.googleapis.com/v1beta/';
+const GPREF=['gemini-helium','gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-2.5-flash-lite'];
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch{}return ''};
+const gkey=()=>ls(GK);
+const GSYS=`You estimate calories and protein for a food diary in a Ukrainian fitness app. The user is a man losing fat. He mostly eats Ukrainian home cooking made by his wife (borscht, varenyky, cutlets, mashed potatoes, buckwheat, salads with mayonnaise or sour cream, bread) and whatever else is around.
+List each food and drink separately, with its estimated weight in grams (millilitres for drinks), its kcal and its protein.
+For a photo, judge portion size from visual cues: a dinner plate is about 26 cm across, a soup bowl holds 300 to 400 ml, a slice of bread weighs about 30 g, a tablespoon of sour cream about 20 g. Include calories you can't see but that are typical for the dish: frying oil, butter in mashed potatoes, mayonnaise or oil in salads, sugar in tea or compote. If the user adds a comment, trust it over the photo.
+For a text description without amounts, assume a typical Ukrainian home portion.
+Use standard nutrition tables. When unsure, take the middle of the plausible range, not the low end.
+If there is no food or drink, set is_food to false and return an empty list.
+Write names short and in Ukrainian. The note is one short sentence in Ukrainian with your main assumption, such as the portion size you assumed.`;
+const GSCHEMA={type:'object',properties:{
+ is_food:{type:'boolean',description:'false if there is no food or drink'},
+ items:{type:'array',items:{type:'object',properties:{name:{type:'string',description:'Short dish name in Ukrainian'},grams:{type:'integer',description:'Estimated weight in grams, millilitres for drinks'},kcal:{type:'integer'},protein_g:{type:'number'}},required:['name','grams','kcal','protein_g']}},
+ confidence:{type:'string',enum:['low','medium','high']},
+ note:{type:'string',description:'One short sentence in Ukrainian'}},required:['is_food','items','confidence','note']};
+function gErr(st,j){const msg=j?.error?.message||('HTTP '+st),det=JSON.stringify(j?.error||{}),e=new Error(msg);e.st=st;
+ e.code=st===429?'quota':/location is not supported|not available in your country/i.test(msg)?'geo':(/API_KEY_INVALID|API key not valid|API_KEY/i.test(det)||st===401||(st===403&&/key/i.test(msg)))?'key':st===404?'model':st>=500?'srv':'bad';return e}
+async function gModels(key){let r,j;try{r=await fetch(GAPI+'models?pageSize=1000',{headers:{'x-goog-api-key':key},cache:'no-store'});j=await r.json().catch(()=>({}))}catch{throw Object.assign(new Error('net'),{code:'net'})}
+ if(!r.ok)throw gErr(r.status,j);
+ const names=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>String(m.name).replace('models/',''));
+ let list=GPREF.filter(x=>names.includes(x));if(!list.length)list=names.filter(x=>/flash|helium/.test(x)&&!/tts|live|image|audio|embed|transcribe|translate/.test(x)).slice(0,3);
+ return list.length?list:GPREF.slice(0,3)}
+async function gGen(parts){const key=gkey();if(!key)throw Object.assign(new Error('nokey'),{code:'nokey'});
+ let models;try{models=JSON.parse(ls(GM)||'null')}catch{}if(!Array.isArray(models)||!models.length)models=GPREF.slice(0,3);
+ const lastOk=ls(GL);if(models.includes(lastOk))models=[lastOk,...models.filter(m=>m!==lastOk)];
+ let last=null;
+ for(const m of models){for(let v=0;v<3;v++){
+  const gc=v===0?{responseFormat:{text:{mimeType:'APPLICATION_JSON',schema:GSCHEMA}},thinkingConfig:{thinkingLevel:'low'}}:v===1?{responseMimeType:'application/json',responseJsonSchema:GSCHEMA,thinkingConfig:{thinkingLevel:'low'}}:{responseMimeType:'application/json',responseJsonSchema:GSCHEMA};
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),60000);let r,j;
+  try{r=await fetch(GAPI+'models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({system_instruction:{parts:[{text:GSYS}]},contents:[{role:'user',parts}],generationConfig:gc}),signal:ctl.signal});j=await r.json().catch(()=>({}))}
+  catch{clearTimeout(to);throw Object.assign(new Error('net'),{code:'net'})}clearTimeout(to);
+  if(r.ok){const c=j.candidates?.[0],txt=(c?.content?.parts||[]).filter(p=>!p.thought&&p.text).map(p=>p.text).join('');
+   if(!txt){last=Object.assign(new Error(j.promptFeedback?.blockReason||c?.finishReason||'empty'),{code:'blocked'});break}
+   try{const out=JSON.parse(txt.replace(/^\s*```(?:json)?/,'').replace(/```\s*$/,''));ls(GL,m);return{...out,model:m}}catch{last=Object.assign(new Error('json'),{code:'bad'});continue}}
+  const e=gErr(r.status,j);last=e;if(e.code==='key'||e.code==='geo')throw e;
+  if(e.code==='bad'&&v<2)continue;break}}
+ throw last||new Error('fail')}
+function aiMsg(e){return{key:'Ключ Gemini не підходить. Онови його внизу вкладки «Їжа».',quota:'Безкоштовний ліміт Gemini зараз вичерпано. Спробуй за хвилину або завтра, а поки опиши текстом.',net:'Немає звʼязку з Google. Перевір інтернет.',geo:'Google каже, що сервіс недоступний у твоєму регіоні.',blocked:'Gemini не зміг оцінити це. Спробуй інше фото або опиши текстом.',model:'Модель Gemini недоступна. Перепідключи ключ, щоб я знайшов доступну.'}[e.code]||('Не вийшло: '+e.message)}
+async function imgCanvas(file,max){let img;try{img=await createImageBitmap(file)}catch{img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
+ const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+
+/* ---- food views ---- */
+let foodDay=dkey(),fMeal=null,FC=null,fDraft='';
+const autoMeal=()=>{const h=new Date().getHours();return h<11?'b':h<16?'l':h<21?'d':'s'};
+const segHtml=(meal,act)=>`<div class="seg" role="group" aria-label="Прийом їжі">${Object.entries(MEALS).map(([m,l])=>`<button data-a="${act}" data-v="${m}" class="${m===meal?'on':''}" aria-pressed="${m===meal}">${l}</button>`).join('')}</div>`;
+function hintHtml(n,t,fl){const rem=n.target-t.k,h=new Date().getHours(),dinner=fl.some(e=>e.m==='d');
+ if(!fl.length)return `<p class="hint">Записуй усе, навіть перекуси й напої. Так видно реальну картину дня.</p>`;
+ if(rem<=0)return `<p class="hint bad">Норму на сьогодні вибрано${rem<0?`, перебір ${-rem} ккал`:''}. Якщо голодний, то овочі, кефір або чай без цукру. Завтра не голодуй, просто повертайся до норми: важливий тиждень, а не один день.</p>`;
+ if(!dinner&&h>=14){const sug=dinnerIdeas(rem);return `<div class="hint"><b>На вечерю лишилось ≈ ${rem} ккал.</b>${rem<350?' Це небагато, тож вечеря має бути легкою.':''}${sug.length?`<br>Наприклад: ${sug.map(esc).join('; або ')}.`:' Обери овочі, кефір або яйця.'}</div>`}
+ return `<p class="small muted" style="margin-top:8px">Лишилось ${rem} ккал.${t.p<n.protein*.6&&h>=15?` Білка поки мало (${t.p} г): додай мʼясо, рибу, яйця або кисломолочний сир.`:''}</p>`}
+function foodCard(){const n=nutr(),t=dayTot(dkey());
+ if(!n&&!t.k)return `<div class="card"><h2>Харчування</h2><p class="small muted">Головне в схудненні — дефіцит калорій. Порахуй свою норму і записуй їжу текстом або фото.</p><button class="btn hot" data-a="tab" data-v="food">Порахувати норму</button></div>`;
+ const rem=n?n.target-t.k:0;
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Їжа сьогодні</h2><button class="btn sm hot" data-a="tab" data-v="food">+ Додати</button></div>
+ ${n?`<p style="margin:10px 0 0"><b>${t.k}</b> з ${n.target} ккал · ${rem>=0?`лишилось <b>${rem}</b>`:`<b style="color:var(--bad)">перебір ${-rem}</b>`} · білок ${t.p}/${n.protein} г</p><div class="meter ${rem<0?'bad':''}"><i style="width:${Math.min(100,t.k/n.target*100)}%"></i></div>`:`<p style="margin-top:8px">${t.k} ккал</p>`}</div>`}
+function vFood(){const n=nutr(),today=dkey(),k=foodDay,fl=dayFood(k),t=dayTot(k),meal=fMeal||autoMeal(),st=S.settings,rt=realTdee(n),fq=frequent();
+ const rem=n?n.target-t.k:0,days=Array.from({length:14},(_,i)=>dkey(addDays(new Date(),i-13))),logged=days.filter(d=>dayTot(d).k>=800&&d<today);
+ const lk=latestKg(S);
+ return `<div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))">
+ <div class="weekhead" style="margin:8px 0"><button data-a="fday" data-v="-1" aria-label="Попередній день">‹</button><div style="text-align:center"><h1 style="font-size:26px">Їжа</h1><span class="small muted">${k===today?'сьогодні':esc(fmtLong(k))}</span></div><button data-a="fday" data-v="1" aria-label="Наступний день" ${k>=today?'disabled':''}>›</button></div>
+ <div class="card">${n?`<div class="fsum"><div><span class="small muted">${rem>=0?'Лишилось':'Перебір'}</span><b class="big2" style="${rem<0?'color:var(--bad)':''}">${Math.abs(rem)}</b><span class="small muted">ккал</span></div><div style="text-align:right"><span class="small muted">Зʼїдено</span><b class="big2">${t.k}</b><span class="small muted">з ${n.target} ккал</span></div></div>
+  <div class="meter ${rem<0?'bad':''}"><i style="width:${Math.min(100,t.k/n.target*100)}%"></i></div>
+  <div class="row small" style="justify-content:space-between"><span>Білок <b>${t.p}</b> / ${n.protein} г</span><span class="muted">мінімум ${n.pmin} г</span></div>
+  <div class="meter y"><i style="width:${Math.min(100,t.p/n.protein*100)}%"></i></div>
+  <div class="grid4">${Object.keys(MEALS).map(m=>`<div class="stat"><b style="font-size:17px">${fl.filter(e=>e.m===m).reduce((a,e)=>a+e.k,0)}</b><span>${MEALS[m]} · орієнтир ${Math.round(n.target*MSPLIT[m]/10)*10}</span></div>`).join('')}</div>
+  ${k===today?hintHtml(n,t,fl):''}`:`<h2>Зʼїдено ${t.k} ккал</h2><p class="small muted">Заповни «Моя норма» нижче, і я покажу, скільки ще можна зʼїсти сьогодні.</p>`}</div>
+ <div class="card"><h2>Додати їжу</h2>${segHtml(meal,'fmeal')}
+  <label class="f" for="fText">Що зʼїв?</label><textarea id="fText" rows="2" placeholder="Напр.: тарілка борщу зі сметаною, 2 скибки хліба, котлета з пюре">${esc(fDraft)}</textarea>
+  <div class="grid2" style="margin-top:8px"><button class="btn hot" data-a="fparse">Порахувати</button><button class="btn" data-a="fphoto">Фото страви</button></div>
+  <p class="small muted" style="margin-top:6px">${gkey()?'Фото рахує Gemini. Текст рахується за базою страв, а якщо щось не знайдеться, допоможе Gemini.':'Текст рахується за вбудованою базою домашніх страв. Щоб рахувати по фото, підключи безкоштовний Gemini внизу.'}</p>
+  ${fq.length?`<p class="small" style="margin:10px 0 0"><b>Часто їси:</b></p><div class="chips">${fq.map(e=>`<button data-a="fq" data-v="${esc(e.n)}">${esc(e.n)} · ${e.k}</button>`).join('')}</div>`:''}
+  <label class="f" for="fSearch">Пошук у базі</label><input id="fSearch" placeholder="борщ, гречка, сирники…" autocomplete="off"><div id="fRes" class="fres"></div></div>
+ <div class="card"><h2>${k===today?'Сьогодні':'Цього дня'} · ${t.k} ккал</h2>
+  ${fl.length?Object.keys(MEALS).filter(m=>fl.some(e=>e.m===m)).map(m=>{const es=fl.filter(e=>e.m===m);return `<h3 style="margin-top:12px">${MEALS[m]} · ${es.reduce((a,e)=>a+e.k,0)} ккал</h3><div class="list">${es.map(e=>`<div class="it fe">${e.ph?`<img data-mph="${esc(e.ph)}" alt="">`:''}<button class="fen" data-a="fedit" data-v="${esc(e.id)}"><b>${esc(e.n)}</b><span class="small muted">${e.g?e.g+' г · ':''}${e.p||0} г білка${e.src==='ai'?' · Gemini':''}</span></button><b>${e.k}</b><button class="x" data-a="fdel" data-v="${esc(e.id)}" aria-label="Видалити ${esc(e.n)}">×</button></div>`).join('')}</div>`}).join(''):'<p class="muted small">Ще нічого не записано.</p>'}</div>
+ <div class="card"><h2>Останні 14 днів</h2><div class="bars wide">${days.map(d=>{const x=dayTot(d).k,cls=!n||!x?'under':x>n.target*1.05?'over':x>=n.target*.85?'full':'under';return `<div class="b"><small>${fmtD(d)}</small><span><i class="${cls}" style="width:${n?Math.min(100,x/n.target*100):Math.min(100,x/30)}%"></i></span><b style="font-size:11px">${x||''}</b></div>`}).join('')}</div>
+  <p class="small muted" style="margin-top:8px">${n?'Жовтий: у нормі (85–105%). Червоний: перебір. Сірий: менше норми або записано не все. ':''}${logged.length?`Середнє за ${logged.length} дн.: ${Math.round(avgOf(logged.map(d=>dayTot(d).k)))} ккал.`:''}</p></div>
+ ${rt&&Math.abs(rt.real-n.tdee)>150?`<div class="card gate"><h2>Уточнення норми</h2><p class="small">За ${rt.days} днями записів і вагою реальна витрата ≈ <b>${rt.real} ккал</b> (формула дала ${n.tdee}). Вага змінюється на ${rt.week>0?'+':''}${rt.week.toFixed(2).replace('.',',')} кг на тиждень.</p><p class="small">Для твого темпу норма була б <b>${rt.next} ккал</b>. Якщо записуєш не все, реальна цифра нижча.</p>${rt.next!==n.target?`<button class="btn lime" data-a="fapply" data-v="${rt.next}">Поставити ${rt.next} ккал</button>`:''}</div>`:''}
+ <details class="card" ${n?'':'open'}><summary><h2 style="margin:0">Моя норма</h2>${n?`<span class="tag">${n.target} ккал</span>`:''}</summary>
+  <form id="nF"><div class="grid2"><div><label class="f" for="nSex">Стать</label><select id="nSex"><option value="m" ${st.sex!=='f'?'selected':''}>Чоловік</option><option value="f" ${st.sex==='f'?'selected':''}>Жінка</option></select></div>
+   <div><label class="f" for="nAge">Вік</label><input id="nAge" inputmode="numeric" value="${st.age??''}" placeholder="напр. 30"></div>
+   <div><label class="f" for="nH">Зріст, см</label><input id="nH" inputmode="numeric" value="${st.height??''}" placeholder="напр. 180"></div>
+   <div><label class="f" for="nKg">Вага, кг</label><input id="nKg" inputmode="decimal" value="${lk??''}" placeholder="напр. 92"></div></div>
+   <label class="f" for="nAct">Активність</label><select id="nAct">${ACTS.map(([v,l])=>`<option value="${v}" ${(st.act||1.375)===v?'selected':''}>${l}</option>`).join('')}</select>
+   <label class="f" for="nPace">Темп схуднення</label><select id="nPace">${PACES.map(([v,l])=>`<option value="${v}" ${(st.pace||20)===v?'selected':''}>${l}</option>`).join('')}</select>
+   <label class="f" for="nOwn">Своя норма, ккал (необовʼязково)</label><input id="nOwn" inputmode="numeric" value="${st.kcalOwn??''}" placeholder="${n?'розрахунок: '+n.calc:'порожньо = за формулою'}">
+   <button class="btn hot wide" style="margin-top:12px">Зберегти</button></form>
+  ${n?`<div class="list small" style="margin-top:12px"><div class="it"><span>Базовий обмін</span><b>${n.bmr} ккал</b></div><div class="it"><span>Витрата за день з активністю</span><b>${n.tdee} ккал</b></div><div class="it"><span>Норма для схуднення</span><b>${n.target} ккал</b></div><div class="it"><span>Очікуваний темп</span><b>≈ ${n.kgw.toFixed(2).replace('.',',')} кг на тиждень</b></div><div class="it"><span>Білок</span><b>${n.pmin}–${n.protein} г</b></div></div>`:''}
+  <p class="small muted" style="margin-top:10px">Як рахую: базовий обмін за формулою Міффліна–Сан Жеора, множу на активність і віднімаю дефіцит. Білок 1,6–2,2 г на кг цільової ваги: так у дефіциті зберігаються мʼязи. Тренування вже враховані в нормі, тож «доїдати» їх не треба. Через 2–3 тижні записів я звірю норму з реальною вагою.</p>
+  <p class="small muted">Калорії в базі й від Gemini приблизні, похибка 15–25%. Головне — рахувати однаково щодня. Це не медична порада.</p></details>
+ <div class="card"><h2>Фото через Gemini</h2>
+  ${gkey()?`<p class="small">Підключено ✓${ls(GL)?' · модель '+esc(ls(GL)):''}</p><div class="row"><button class="btn ghost sm" data-a="gkset">Змінити ключ</button><button class="btn ghost sm" data-a="gkdel">Відключити</button></div>`:`<p class="small">Безкоштовний ключ Google дає оцінку калорій по фото тарілки і по будь-якому опису.</p><button class="btn lime" data-a="gkset">Підключити Gemini</button>`}
+  <p class="small muted" style="margin-top:10px">Ключ зберігається лише на цьому телефоні й не потрапляє в резервну копію. На безкоштовному тарифі Google може використовувати фото й тексти для покращення своїх продуктів, і їх можуть переглядати люди. Фотографуй лише тарілку.</p></div></div>`}
+async function fillMealPh(){for(const im of document.querySelectorAll('img[data-mph]'))im.src=await Store.url(im.dataset.mph)}
+function drawSearch(q){const box=$('#fRes');if(!box)return;const r=searchFood(q);
+ box.innerHTML=r.map(f=>`<button data-a="fadd" data-v="${f[0]}"><span>${esc(f[1])}</span><span class="muted small">${esc(f[5])} · ${f[4]} г · ${Math.round(f[4]*f[2]/100)} ккал</span></button>`).join('')||(q.trim().length>=2?`<p class="small muted" style="margin-top:8px">Немає в базі.${gkey()?' Напиши це в полі вище і натисни «Порахувати»: Gemini оцінить.':' Можна вписати калорії вручну через «Порахувати».'}</p>`:'')}
+function openKey(){$('#mbox').onclick=null;$('#modal').hidden=false;
+ $('#mbox').innerHTML=`<h2>Підключити Gemini</h2><ol class="small" style="padding-left:20px"><li>Відкрий <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> і увійди через Google.</li><li>Натисни «Create API key» і скопіюй ключ.</li><li>Встав його сюди.</li></ol>
+ <label class="f" for="gkIn">Ключ</label><input id="gkIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="встав ключ">
+ <p class="small muted" id="gkMsg" role="status" style="margin-top:6px">Безкоштовно, картку прив'язувати не треба.</p>
+ <div class="acts"><button class="btn hot" data-a="gksave">Перевірити і зберегти</button><button class="btn ghost" data-a="mclose">Скасувати</button></div>`}
+function updTot(){const e=$('#fctot');if(e&&FC)e.textContent=FC.items.reduce((a,x)=>a+itK(x),0)+' ккал'}
+function drawFC(){const f=FC;if(!f)return;$('#mbox').onclick=null;$('#modal').hidden=false;const B=$('#mbox');
+ if(f.busy){B.innerHTML=`<h2>Рахую калорії…</h2>${f.prev?`<img class="fprev" src="${f.prev}" alt="">`:''}<div class="spin" role="status" aria-label="Зачекай"></div><p class="small muted" style="text-align:center">Gemini дивиться на ${f.prev?'фото':'опис'}. Зазвичай це 5–20 секунд.</p>`;return}
+ if(f.stage==='photo'){B.innerHTML=`<h2>Фото страви</h2><img class="fprev" src="${f.prev}" alt="Фото страви">${f.err?`<p class="hint bad">${esc(f.err)}</p>`:''}${segHtml(f.meal,'fcm')}
+  <label class="f" for="fpNote">Уточнення, якщо хочеш</label><input id="fpNote" value="${esc(f.text||'')}" placeholder="напр. велика тарілка, зʼїв половину">
+  <p class="small muted" style="margin-top:6px">Кілька слів роблять оцінку точнішою: розмір порції, соус, олія.</p>
+  <div class="acts"><button class="btn hot" data-a="fpgo">Порахувати</button><button class="btn ghost" data-a="mclose">Скасувати</button></div>`;return}
+ const tot=f.items.reduce((a,x)=>a+itK(x),0);
+ B.innerHTML=`<h2>Перевір і збережи</h2>${f.prev?`<img class="fprev" src="${f.prev}" alt="" style="max-height:22vh">`:''}${segHtml(f.meal,'fcm')}
+ ${f.err?`<p class="hint bad">${esc(f.err)}</p>`:''}
+ <div>${f.items.map((x,i)=>x.man?`<div class="fci man"><input data-fcn="${i}" value="${esc(x.n)}" placeholder="Що це" aria-label="Назва"><input data-fck="${i}" value="${x.k||''}" inputmode="numeric" placeholder="ккал" aria-label="Калорії"><button class="x" data-a="fcdel" data-v="${i}" aria-label="Прибрати">×</button></div>`
+  :`<div class="fci"><b>${esc(x.n)}</b><input data-fcg="${i}" value="${x.g}" inputmode="numeric" aria-label="Грами: ${esc(x.n)}"><b class="k" id="fck${i}">${itK(x)}</b><button class="x" data-a="fcdel" data-v="${i}" aria-label="Прибрати ${esc(x.n)}">×</button></div>`).join('')}</div>
+ ${f.items.some(x=>!x.man)?'<p class="small muted" style="margin-top:4px">Числа в полях — грами. Зміни їх, і калорії перерахуються.</p>':''}
+ ${f.unknown?.length?`<p class="small">Не знайшов у базі: <b>${f.unknown.map(esc).join(', ')}</b>.${gkey()?' Натисни «Уточнити через Gemini» або впиши вручну.':' Впиши калорії вручну.'}</p>`:''}
+ ${f.note?`<p class="small"><b>Gemini:</b> ${esc(f.note)}${f.conf==='low'?' Оцінка дуже приблизна.':''}</p>`:''}
+ <div class="row" style="justify-content:space-between;margin-top:8px"><b>Разом</b><b class="big2" id="fctot">${tot} ккал</b></div>
+ <div class="acts"><button class="btn hot" data-a="fcsave" ${f.items.length?'':'disabled'}>Зберегти: ${MEALS[f.meal]}</button>
+  ${gkey()&&f.text&&!f.b64&&f.src!=='ai'?`<button class="btn ${f.unknown?.length?'lime':''}" data-a="fcai">Уточнити через Gemini</button>`:''}
+  <button class="btn ghost" data-a="fcman">+ Вписати вручну</button><button class="btn ghost" data-a="mclose">Скасувати</button></div>`}
+async function runAI(parts){FC.busy=true;FC.err=null;drawFC();
+ try{const out=await gGen(parts);if(!FC)return;FC.busy=false;
+  if(out.is_food===false||!Array.isArray(out.items)||!out.items.length){FC.err='Gemini не бачить тут їжі. Спробуй інше фото або опиши текстом.';drawFC();return}
+  FC.stage=null;FC.src='ai';FC.unknown=[];FC.note=String(out.note||'');FC.conf=out.confidence;
+  FC.items=out.items.map(x=>{const g=Math.max(1,Math.round(+x.grams||0)),k=Math.max(0,Math.round(+x.kcal||0)),p=Math.max(0,+x.protein_g||0);return{n:String(x.name||'Страва').slice(0,60),g,kpg:k/g,ppg:p/g,src:'ai'}});drawFC()}
+ catch(e){if(!FC)return;FC.busy=false;if(e.code==='nokey'){FC=null;openKey();return}FC.err=aiMsg(e);drawFC()}}
+$('#mealIn').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{const c=await imgCanvas(file,1024),u=c.toDataURL('image/jpeg',.8),t=document.createElement('canvas'),k=Math.min(1,320/Math.max(c.width,c.height));t.width=Math.round(c.width*k);t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+  const thumb=await new Promise(r=>t.toBlob(r,'image/jpeg',.7));FC={stage:'photo',meal:fMeal||autoMeal(),items:[],b64:u.split(',')[1],prev:u,thumb,text:'',src:'ai'};drawFC()}catch{toast('Не вдалося відкрити фото')}};
+Object.assign(ACT,{
+ fday:v=>{const d=dkey(addDays(parseD(foodDay),+v));if(d>dkey())return;foodDay=d;fMeal=null;render()},
+ fmeal:(v,b)=>{fMeal=v;document.querySelectorAll('[data-a="fmeal"]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})},
+ fparse:()=>{const text=($('#fText')?.value||'').trim();if(!text){toast('Напиши, що зʼїв');$('#fText')?.focus();return}fDraft=text;const r=parseFood(text);
+  FC={meal:fMeal||autoMeal(),items:r.items,unknown:r.unknown,text,src:'db'};if(!r.items.length&&gkey())return runAI([{text:'Опис зʼїденого: '+text}]);
+  if(!r.items.length)FC.items=[{man:true,n:text.slice(0,60),k:0,p:0}];drawFC()},
+ fphoto:()=>{if(!gkey())return openKey();$('#mealIn').click()},
+ fpgo:()=>{if(!FC)return;FC.text=($('#fpNote')?.value||'').trim();runAI([{inline_data:{mime_type:'image/jpeg',data:FC.b64}},{text:FC.text?'Уточнення від користувача: '+FC.text:'Оціни їжу на фото.'}])},
+ fcai:()=>{if(FC?.text)runAI([{text:'Опис зʼїденого: '+FC.text}])},
+ fcm:v=>{if(!FC)return;if(FC.stage==='photo')FC.text=$('#fpNote')?.value||'';FC.meal=v;fMeal=v;drawFC()},
+ fcdel:v=>{FC.items.splice(+v,1);drawFC()},
+ fcman:()=>{FC.items.push({man:true,n:'',k:0,p:0});drawFC();setTimeout(()=>document.querySelector(`[data-fcn="${FC.items.length-1}"]`)?.focus(),50)},
+ mclose:()=>{$('#modal').hidden=true;FC=null},
+ fadd:id=>{const f=FD[id];if(!f)return;FC={meal:fMeal||autoMeal(),items:[mkItem(f,f[4])],unknown:[],src:'db'};drawFC()},
+ fq:name=>{const e=frequent().find(x=>x.n===name);if(!e)return;const it=e.g?{n:e.n,g:e.g,kpg:e.k/e.g,ppg:(e.p||0)/e.g,fid:e.fid,src:e.src}:{man:true,n:e.n,k:e.k,p:e.p};FC={meal:fMeal||autoMeal(),items:[it],unknown:[],src:e.src||'db'};drawFC()},
+ fcsave:async()=>{const f=FC;if(!f)return;const k=foodDay>dkey()?dkey():foodDay,arr=(S.food[k]||=[]),first=!arr.length,before=lvl(S.xp).L;let ph=null,n=0;
+  const keep=f.items.filter(x=>itK(x)>0||(!x.man&&x.g>0));if(!keep.length){toast('Нічого зберігати: вкажи калорії');return}
+  if(f.thumb){try{ph='m'+uid();await Store.putPhoto(ph,f.thumb)}catch{ph=null}}
+  for(const x of keep){arr.push({id:uid(),m:f.meal,n:(String(x.n||'').trim()||'Їжа').slice(0,60),g:x.man?null:x.g,k:itK(x),p:itP(x),src:x.src||f.src||'db',...(x.fid?{fid:x.fid}:{}),...(ph&&!n?{ph}:{}),t:Date.now()});n++}
+  let xp=0;if(first){xp=5;S.xp+=5}const got=checkAch();fDraft='';FC=null;$('#modal').hidden=true;save();render();
+  if(got.length||lvl(S.xp).L>before)showResult({title:'Їжу записано',before,gains:[['Щоденник їжі',xp],...got.map(a=>['Досягнення: '+a.n,30])]});else toast(xp?'Записано · +5 XP':'Записано')},
+ fdel:id=>{const arr=S.food[foodDay]||[],i=arr.findIndex(e=>e.id===id);if(i<0)return;const[e]=arr.splice(i,1);if(!arr.length)delete S.food[foodDay];
+  if(e.ph&&!Object.values(S.food).some(a=>a.some(x=>x.ph===e.ph)))Store.delPhoto(e.ph).catch(()=>{});save();render();toast('Видалено')},
+ fedit:async id=>{const e=(S.food[foodDay]||[]).find(x=>x.id===id);if(!e)return;
+  const r=await ask(e.n,`<label class="f" for="feV">${e.g?'Грами':'Калорії'}</label><input id="feV" inputmode="numeric" value="${e.g||e.k}"><label class="f" for="feM">Прийом їжі</label><select id="feM">${Object.entries(MEALS).map(([m,l])=>`<option value="${m}" ${m===e.m?'selected':''}>${l}</option>`).join('')}</select><p class="small muted" style="margin-top:8px">${e.k} ккал · ${e.p||0} г білка</p>`,[['Зберегти','hot'],['Скасувати','ghost']]);
+  if(r!==0)return;const v=Math.round(+String($('#feV').value).replace(',','.'));if(!(v>0&&v<10000)){toast('Вкажи число');return}
+  if(e.g){const kk=e.k/e.g,pp=(e.p||0)/e.g;e.g=v;e.k=Math.round(v*kk);e.p=Math.round(v*pp)}else e.k=v;e.m=$('#feM').value;save();render()},
+ fapply:v=>{S.settings.kcalOwn=+v;save();render();toast('Норму оновлено')},
+ gkset:()=>openKey(),
+ gkdel:async()=>{const r=await ask('Відключити Gemini?','<p class="small">Ключ буде видалено з телефону. Записи їжі лишаться.</p>',[['Відключити','hot'],['Скасувати','ghost']]);if(r===0){ls(GK,null);ls(GM,null);ls(GL,null);render()}},
+ gksave:async()=>{const key=($('#gkIn')?.value||'').trim().replace(/\s+/g,''),msg=$('#gkMsg');if(!key){msg.textContent='Встав ключ.';return}msg.textContent='Перевіряю…';
+  try{const list=await gModels(key);ls(GK,key);ls(GM,JSON.stringify(list));ls(GL,null);$('#modal').hidden=true;render();toast('Gemini підключено')}
+  catch(e){msg.textContent=e.code==='key'||e.code==='bad'?'Ключ не підходить. Скопіюй його ще раз повністю.':aiMsg(e)}}
+});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(d.fcg!=null&&FC){const x=FC.items[+d.fcg];if(!x)return;x.g=Math.max(0,Math.round(+String(t.value).replace(',','.')||0));const kk=$('#fck'+d.fcg);if(kk)kk.textContent=itK(x);updTot()}
+ if(d.fck!=null&&FC){const x=FC.items[+d.fck];if(x){x.k=Math.max(0,Math.round(+t.value||0));updTot()}}
+ if(d.fcn!=null&&FC){const x=FC.items[+d.fcn];if(x)x.n=t.value}
+ if(t.id==='fpNote'&&FC)FC.text=t.value;
+ if(t.id==='fText')fDraft=t.value;
+ if(t.id==='fSearch')drawSearch(t.value)});
+document.addEventListener('submit',e=>{if(e.target.id!=='nF')return;e.preventDefault();const num=id=>+String($('#'+id).value).replace(',','.');
+ const age=Math.round(num('nAge')),h=Math.round(num('nH')),kg=num('nKg'),own=Math.round(num('nOwn'));
+ if(!(age>=14&&age<=90)){toast('Вкажи вік');return}if(!(h>=120&&h<=230)){toast('Вкажи зріст у см');return}if(!(kg>30&&kg<300)){toast('Вкажи вагу в кг');return}
+ Object.assign(S.settings,{sex:$('#nSex').value,age,height:h,act:+$('#nAct').value,pace:+$('#nPace').value,kcalOwn:own>=1000&&own<=5000?own:null});
+ const lk=latestKg(S);if(lk==null||Math.abs(lk-kg)>=.05){const k=dkey(),ex=S.body.find(b=>b.date===k);if(ex)ex.kg=kg;else S.body.push({date:k,kg});if(S.settings.startKg==null)S.settings.startKg=kg}
+ save();render();toast('Норму збережено')});
 
 /* ============ boot ============ */
 try{if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
