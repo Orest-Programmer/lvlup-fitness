@@ -217,6 +217,7 @@ details[open].card>summary::after{content:'▴'}
 .fest{margin:4px 0 0}.fest:empty{display:none}
 .segf button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:6px 2px;line-height:1.2}
 .segf small{font-size:11px;font-weight:700;color:var(--mute)}.segf small.dr{color:var(--lime)}.segf button.on small{color:#fff}
+.cmpb{background:var(--bg);border-radius:12px;padding:8px 10px;margin:6px 0}.cmpb p{margin:0 0 6px}.seg2{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}.cmpl{margin:6px 0 0}
 .fsumm{background:var(--bg);border-radius:12px;padding:8px 10px;margin:8px 0 0}
 .fprev{display:block;width:100%;max-height:40vh;object-fit:cover;border-radius:14px;margin:6px 0 10px}
 </style>
@@ -371,7 +372,7 @@ const Store={
 };
 async function detect(){try{const c=new AbortController();setTimeout(()=>c.abort(),1500);const r=await fetch('/api/ping',{signal:c.signal,cache:'no-store'});SERVER=r.ok&&(await r.json()).app==='lvlup'}catch{SERVER=false}}
 
-const fresh=()=>({v:1,created:dkey(),xp:0,stage:0,maxStage:0,workouts:[],body:[],photos:[],tests:[],ach:{},rec:{},lastKg:{},active:null,steps:{},cardio:[],food:{},fdrafts:{},settings:{name:'',days:[0,2,4],sound:true,onboarded:false,goalKg:null,startKg:null,stepGoal:8000,deload:true,sex:'m',age:null,height:null,act:1.375,pace:20,kcalOwn:null},demo:false});
+const fresh=()=>({v:1,created:dkey(),xp:0,stage:0,maxStage:0,workouts:[],body:[],photos:[],tests:[],ach:{},rec:{},lastKg:{},active:null,steps:{},cardio:[],food:{},fdrafts:{},settings:{buf:5,name:'',days:[0,2,4],sound:true,onboarded:false,goalKg:null,startKg:null,stepGoal:8000,deload:true,sex:'m',age:null,height:null,act:1.375,pace:20,kcalOwn:null},demo:false});
 let S=fresh(),tab='home',saveT;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>Store.save(S).catch(()=>toast('Не вдалося зберегти. Сервер на ПК запущений?')),250)}
 
@@ -493,6 +494,33 @@ function vHome(){
   ${recent.length?`<div class="card"><h2>Останні досягнення</h2><div class="ach">${recent.map(a=>`<div class="on"><b>${esc(a.n)}</b><span>${esc(a.d)}</span></div>`).join('')}</div></div>`:''}
  </div>`}
 
+function cmpRow(){const lim=dkey(addDays(new Date(),-30)),c=Object.entries(S.food||{}).filter(([k])=>k>=lim).flatMap(([,a])=>a).filter(e=>e.cmp&&e.cmp.db>0);if(!c.length)return '';
+ const r=avgOf(c.map(e=>e.cmp.ai/e.cmp.db))-1;return `<div class="it"><span>Gemini проти бази (${c.length} порівн.)</span><b>у середньому ${r>=0?'+':''}${Math.round(r*100)}%</b></div>`}
+function foodStatsHtml(){if(!Object.values(S.food||{}).some(a=>a.length))return '';const n=nutr(),today=dkey();
+ const back=k=>Array.from({length:k},(_,i)=>dkey(addDays(new Date(),-i-1))),full=ks=>ks.filter(k=>dayTot(k).k>=800);
+ const d7=full(back(7)),d30=full(back(30)),av=ks=>ks.length?Math.round(avgOf(ks.map(k=>dayTot(k).k))):'—',ap=ks=>ks.length?Math.round(avgOf(ks.map(k=>dayTot(k).p))):'—';
+ const inT=ks=>n?ks.filter(k=>{const x=dayTot(k).k;return x>=n.target*.85&&x<=n.target*1.05}).length:0,ov=ks=>n?ks.filter(k=>dayTot(k).k>n.target*1.05).length:0;
+ const def=n?d7.reduce((a,k)=>a+(n.tdee-dayTot(k).k),0):0;
+ let streak=0;for(let i=dayFood(today).length?0:1;i<400;i++){if(dayFood(dkey(addDays(new Date(),-i))).length)streak++;else break}
+ const ms={b:0,l:0,d:0,s:0};d7.forEach(k=>dayFood(k).forEach(e=>ms[e.m]=(ms[e.m]||0)+e.k));const mt=Object.values(ms).reduce((a,x)=>a+x,0)||1;
+ const MC={b:'var(--lime)',l:'var(--hot)',d:'#8b5cf6',s:'var(--mute)'};
+ const days=Array.from({length:30},(_,i)=>dkey(addDays(new Date(),i-29))),vals=days.map(k=>dayTot(k).k),mx=Math.max(n?n.target*1.25:0,...vals,1),W=300,H=130,bw=W/30;
+ const Y=v=>H-14-(H-24)*v/mx;
+ const svg=`<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Калорії за 30 днів" style="height:150px">${vals.map((v,i)=>{if(!v)return '';const c=!n?'var(--hot)':v>n.target*1.05?'var(--bad)':v>=n.target*.85?'var(--lime)':'#5b6170';return `<rect x="${(i*bw+bw*.15).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${(H-14-Y(v)).toFixed(1)}" rx="1.5" fill="${c}"/>`}).join('')}
+  ${n?`<line x1="0" x2="${W}" y1="${Y(n.target).toFixed(1)}" y2="${Y(n.target).toFixed(1)}" stroke="var(--ok)" stroke-dasharray="5 4" stroke-width="1.5"/>`:''}</svg>
+  <div class="row small muted" style="justify-content:space-between;margin-top:-4px"><span>${fmtD(days[0])}</span>${n?`<span style="color:var(--ok)">пунктир: норма ${n.target}</span>`:''}<span>сьогодні</span></div>`;
+ return `<div class="card"><h2>Харчування</h2>
+  <p class="small muted" style="margin-top:-6px">Останні 7 днів</p><div class="grid3"><div class="stat"><b>${av(d7)}</b><span>ккал на день</span></div><div class="stat"><b>${n?`${inT(d7)}/${d7.length}`:'—'}</b><span>днів у нормі</span></div><div class="stat"><b>${ap(d7)}</b><span>г білка${n?`, ціль ${n.protein}`:''}</span></div></div>
+  ${svg}
+  <div class="list small" style="margin-top:10px">
+   ${n&&d7.length?`<div class="it"><span>Дефіцит за 7 днів</span><b>${def>0?'≈ '+def+' ккал ≈ '+(def/7700).toFixed(2).replace('.',',')+' кг жиру':'немає, їси вище витрати'}</b></div>`:''}
+   <div class="it"><span>Середнє за 30 днів</span><b>${av(d30)}${d30.length?' ккал':''}</b></div>
+   ${n?`<div class="it"><span>За 30 днів: у нормі / перебір</span><b>${inT(d30)} / ${ov(d30)} дн.</b></div>`:''}
+   <div class="it"><span>Записуєш поспіль</span><b>${streak} дн.</b></div>${cmpRow()}</div>
+  ${d7.length?`<p class="small" style="margin:12px 0 4px"><b>Куди йдуть калорії (7 днів)</b></p><div style="display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--line)">${Object.keys(MEALS).map(m=>`<i style="width:${ms[m]/mt*100}%;background:${MC[m]}"></i>`).join('')}</div>
+   <div class="row small" style="margin-top:6px;gap:12px">${Object.keys(MEALS).map(m=>`<span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${MC[m]}"></span> ${MEALS[m]} ${Math.round(ms[m]/mt*100)}%</span>`).join('')}</div>
+   ${ms.d/mt>.4?'<p class="small muted" style="margin-top:6px">Вечеря дає понад 40% калорій. Спробуй переносити частину на сніданок і обід: так менше тягне переїдати ввечері.</p>':''}`:''}
+  <p class="small muted" style="margin-top:8px">Сьогоднішній день у середнє не входить, бо він ще не закінчився. Дні, де записано менше 800 ккал, теж не рахуються.</p></div>`}
 function vProg(){
  const wc=weekCounts(S),weeks=[];const d=monday(new Date());for(let i=0;i<8;i++){weeks.unshift(dkey(d));d.setDate(d.getDate()-7)}
  const body=[...S.body].sort((a,b)=>a.date<b.date?-1:1),lastB=body.at(-1),firstB=body[0];
@@ -505,6 +533,7 @@ function vProg(){
   ${body.length?`<div class="grid3" style="margin-top:12px"><div class="stat"><b>${lastB.kg}</b><span>кг зараз</span></div><div class="stat"><b>${(lastB.kg-(startKg(S)??firstB.kg)>0?'+':'')+(lastB.kg-(startKg(S)??firstB.kg)).toFixed(1)}</b><span>кг від старту</span></div><div class="stat"><b>${lastB.waist??'—'}</b><span>см талія</span></div></div>
   <svg class="chart" id="wchart" role="img" aria-label="Графік ваги"></svg><p class="small muted">Лінія: вага. Жовта: середнє за 7 днів. Пунктир: ціль.</p>`:'<p class="muted small" style="margin-top:10px">Зважуйся зранку натще, 1–2 рази на тиждень. Записи дають +10 XP.</p>'}
  </div>
+ ${foodStatsHtml()}
  <div class="card"><h2>Активні хвилини по тижнях</h2><div class="bars">${weeks.map(k=>{const m=activeWeeks(S)[k]||0;return `<div class="b"><small>${fmtD(k)}</small><span><i class="${m>=250?'full':''}" style="width:${Math.min(100,m/250*100)}%"></i></span><b>${m}</b></div>`}).join('')}</div>
   <p class="small muted" style="margin-top:8px">Силові, кардіо і прогулянки разом. Для схуднення ціль 250+ хв на тиждень (ACSM), мінімум для здоровʼя 150.</p></div>
  <div class="card"><h2>Кроки, останні 14 днів</h2><div class="bars">${Array.from({length:14},(_,i)=>dkey(addDays(new Date(),i-13))).map(k=>{const n=(S.steps||{})[k]||0,g=S.settings.stepGoal||8000;return `<div class="b"><small>${fmtD(k)}</small><span><i class="${n>=g?'full':''}" style="width:${Math.min(100,n/g*100)}%"></i></span><b style="font-size:11px">${n?Math.round(n/100)/10+'k':''}</b></div>`}).join('')}</div></div>
@@ -898,7 +927,7 @@ const FOODS=[
 ['egg','Яйце',140,12.6,50,'шт',50,'яйц|яєц|яйко|яєчк'],
 ['eggfry','Яєчня з 2 яєць',190,13,110,'порція',0,'яєчн|глазун|яичниц'],
 ['omelet','Омлет',150,10,150,'порція',0,'омлет'],
-['tvorog5','Сир кисломолочний 5%',120,17,150,'порція',0,'кисломолочн|творог|сир сметан|сирок кисломол'],
+['tvorog5','Сир кисломолочний 5%',120,17,150,'порція',0,'кисломолочн|творог|сир$ сметан|сиру$ сметан|сиром$ сметан|сирок кисломол'],
 ['tvorog0','Сир кисломолочний знежирений',75,16,150,'порція',0,'знежир сир|сир знежир|обезжир|нежирн сир|сир нежирн|сир 0'],
 ['cheese','Сир твердий',360,25,30,'2 скибки',15,'сир|сыр|голланд|гауд|моцарел|пармезан|бринз|фет$|фета|сулугун'],
 ['syrok','Сирок глазурований',400,8,45,'шт',45,'сирок|сирки|сирочок'],
@@ -995,7 +1024,8 @@ function searchFood(q){q=normT(q).trim();if(q.length<2)return[];const ws=q.split
   if(!s)for(const a of f[7].split('|')){const st=a.split(/\s+/)[0].replace('$','');if(ws.some(w=>w.length>=2&&(w.startsWith(st)||st.startsWith(w)))){s=1;break}}
   if(s)sc.push([f,s])}
  return sc.sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0])}
-const itK=x=>x.man?Math.max(0,Math.round(+x.k||0)):Math.round((x.g||0)*x.kpg);
+const BUF=()=>1+(S.settings.buf??5)/100;
+const itK=x=>x.man?Math.max(0,Math.round(+x.k||0)):Math.round((x.g||0)*x.kpg*(x.nobuf?1:BUF()));
 const itP=x=>x.man?Math.max(0,Math.round(+x.p||0)):Math.round((x.g||0)*x.ppg);
 const dayFood=k=>(S.food||{})[k]||[];
 const dayTot=k=>dayFood(k).reduce((a,e)=>({k:a.k+(e.k||0),p:a.p+(e.p||0)}),{k:0,p:0});
@@ -1016,7 +1046,7 @@ ACH.push({id:'food1',n:'Щоденник їжі',d:'Перший запис їж
  {id:'food7',n:'Під контролем',d:'Записувати їжу 7 днів поспіль',t:s=>foodStreak(s)>=7},
  {id:'kcal5',n:'Точно в ціль',d:'5 днів у нормі калорій',t:s=>daysInTarget(s)>=5});
 const COMBOS=[[['chbreast',150],['buckwheat',150],['vegsalad',150]],[['cutchick',160],['mash',150],['vegfresh',150]],[['fishbake',150],['potboil',150],['vegfresh',150]],[['borsch',350],['rye',30]],[['golubci',300],['smetana',20]],[['omelet',150],['vegfresh',200]],[['tvorog5',200],['apple',150]],[['egg',100],['vegfresh',200]],[['kefir',250],['apple',150]],[['vegfresh',250],['kefir',250]]];
-function dinnerIdeas(rem){return COMBOS.map(c=>({c,k:Math.round(c.reduce((a,[id,g])=>a+g*FD[id][2]/100,0))})).filter(x=>x.k<=rem+30).sort((a,b)=>b.k-a.k).slice(0,2)
+function dinnerIdeas(rem){return COMBOS.map(c=>({c,k:Math.round(c.reduce((a,[id,g])=>a+g*FD[id][2]/100,0)*BUF())})).filter(x=>x.k<=rem+30).sort((a,b)=>b.k-a.k).slice(0,2)
  .map(x=>x.c.map(([id,g])=>`${FD[id][1].replace(/\s*\(.*\)/,'').toLowerCase()} ${g} г`).join(' + ')+` ≈ ${x.k} ккал`)}
 function frequent(){const m=new Map(),lim=dkey(addDays(new Date(),-30));
  for(const[k,arr]of Object.entries(S.food||{})){if(k<lim)continue;for(const e of arr){const x=m.get(e.n)||{c:0,e};x.c++;if((e.t||0)>=(x.e.t||0))x.e=e;m.set(e.n,x)}}
@@ -1074,12 +1104,25 @@ const MACC={b:'сніданок',l:'обід',d:'вечерю',s:'перекус
 const draftK=m=>{const t=draft()[m];return t&&t.trim()?parseFood(t).items.reduce((a,x)=>a+itK(x),0):null};
 function segSmall(m){const dk=draftK(m);if(dk!=null)return `<small class="dr">≈ ${dk}</small>`;const sk=dayFood(foodDay).filter(e=>e.m===m).reduce((a,e)=>a+e.k,0);return `<small>${sk?'✓ '+sk:'&nbsp;'}</small>`}
 function sumHtml(){const ms=Object.keys(MEALS).filter(m=>(draft()[m]||'').trim());if(!ms.length)return '';const tot=ms.reduce((a,m)=>a+(draftK(m)||0),0);
- return `<p class="small fsumm">До підрахунку: ${ms.map(m=>`${MEALS[m]} ≈ ${draftK(m)}`).join(', ')}${ms.length>1?`. <b>Разом ≈ ${tot} ккал</b>`:''}</p>`}
+ const n=nutr(),left=n?n.target-dayTot(foodDay).k-tot:null;
+ return `<p class="small fsumm">До підрахунку: ${ms.map(m=>`${MEALS[m]} ≈ ${draftK(m)}`).join(', ')}${ms.length>1?`. <b>Разом ≈ ${tot} ккал</b>`:''}${n?`<br>${left>=0?`Після цього лишиться ${left} ккал.`:`<b style="color:var(--bad)">Буде перебір ${-left} ккал.</b>`}`:''}</p>`}
 function addHtml(){const m=fMeal||autoMeal(),dr=draft();
  return `<div class="seg segf" role="group" aria-label="Прийом їжі">${Object.entries(MEALS).map(([k,l])=>`<button data-a="fmeal" data-v="${k}" class="${k===m?'on':''}" aria-pressed="${k===m}"><span>${l}</span><span id="fS_${k}">${segSmall(k)}</span></button>`).join('')}</div>
  <label class="f" for="fTx">Що зʼїв на ${MACC[m]}?</label><textarea id="fTx" data-fdm="${m}" rows="2" placeholder="${esc(PH[m])}">${esc(dr[m]||'')}</textarea>
  <p class="small muted fest" id="fE">${esc(estTxt(dr[m]))}</p><div id="fSumm">${sumHtml()}</div>
  <p class="small muted" style="margin-top:6px">Обери прийом, впиши, що зʼїв, і переходь до наступного. Написане зберігається до кінця дня. Коли все готово, натисни «Порахувати все».</p>`}
+let calcTx='',calcAI=null,calcBusy=false,calcErr='';
+function calcItems(){const t=calcTx.trim();if(!t)return{items:[],unknown:[]};if(calcAI&&calcAI.t===t)return{items:calcAI.items,unknown:[],ai:true,note:calcAI.note};
+ const num=normT(t).match(/^(\d{1,4})\s*(ккал|кал|kcal|калорій|калорії)?$/);if(num)return{items:[{man:true,n:'Калорії вручну',k:+num[1],p:0}],unknown:[],num:true};return parseFood(t)}
+function calcRes(){if(calcBusy)return '<div class="spin" role="status" aria-label="Рахую"></div>';if(!calcTx.trim())return '';
+ const r=calcItems(),n=nutr(),tot=r.items.reduce((a,x)=>a+itK(x),0),p=r.items.reduce((a,x)=>a+itP(x),0),left=n?n.target-dayTot(dkey()).k:null;
+ return `${calcErr?`<p class="hint bad">${esc(calcErr)}</p>`:''}<div class="list small" style="margin-top:8px">${r.items.map(x=>`<div class="it"><span>${esc(x.n)}${x.man?'':` · ${x.g} г · ${Math.round(x.kpg*100*(x.nobuf?1:BUF()))} ккал/100 г`}</span><b>${itK(x)}</b></div>`).join('')}</div>
+ ${r.unknown.length?`<p class="small" style="margin-top:6px">Не знайшов у базі: <b>${r.unknown.map(esc).join(', ')}</b>${gkey()?'':'. Порахувати це може Gemini, якщо підключиш його внизу.'}</p>`:''}
+ ${r.note?`<p class="small muted" style="margin-top:6px">Gemini: ${esc(r.note)}</p>`:''}
+ ${r.ai?(()=>{const db=parseFood(calcTx),dk=db.items.reduce((a,x)=>a+itK(x),0);return `<p class="small" style="margin-top:6px">За базою ≈ <b>${db.items.length?dk:'—'}</b>${db.unknown.length&&db.items.length?' (не все знайдено)':''} · Gemini ≈ <b>${tot}</b> ккал${dk?` (${tot>=dk?'+':''}${Math.round((tot/dk-1)*100)}%)`:''}</p>`})():''}
+ ${r.items.length?`<div class="row" style="justify-content:space-between;margin-top:8px"><b>Разом${r.ai?' (Gemini)':''}</b><b class="big2">${tot} ккал</b></div><p class="small muted">${p} г білка${n?` · ${Math.round(tot/n.target*100)}% денної норми · ${left-tot>=0?`якщо зʼїси, на сьогодні лишиться ${left-tot} ккал`:`якщо зʼїси, буде перебір ${tot-left} ккал`}`:''}</p>`:''}
+ <div class="row" style="margin-top:8px">${gkey()&&!r.ai&&!r.num?`<button class="btn sm ${r.unknown.length?'lime':''}" data-a="cai">Порахувати через Gemini</button>`:''}${r.items.length?'<button class="btn sm" data-a="clog">Записати в щоденник</button>':''}<button class="btn sm ghost" data-a="cclr">Очистити</button></div>`}
+const updCalc=()=>{const b=$('#cRes');if(b)b.innerHTML=calcRes()};
 function fitTA(){document.querySelectorAll('textarea[data-fdm]').forEach(t=>{t.style.height='auto';t.style.height=Math.max(44,t.scrollHeight+4)+'px'})}
 const aiItems=out=>out.items.map(x=>{const g=Math.max(1,Math.round(+x.grams||0)),k=Math.max(0,Math.round(+x.kcal||0)),p=Math.max(0,+x.protein_g||0);return{n:String(x.name||'Страва').slice(0,60),g,kpg:k/g,ppg:p/g,src:'ai'}});
 const autoMeal=()=>{const h=new Date().getHours();return h<11?'b':h<16?'l':h<21?'d':'s'};
@@ -1103,17 +1146,21 @@ function vFood(){const n=nutr(),today=dkey(),k=foodDay,fl=dayFood(k),t=dayTot(k)
   <div class="meter ${rem<0?'bad':''}"><i style="width:${Math.min(100,t.k/n.target*100)}%"></i></div>
   <div class="row small" style="justify-content:space-between"><span>Білок <b>${t.p}</b> / ${n.protein} г</span><span class="muted">мінімум ${n.pmin} г</span></div>
   <div class="meter y"><i style="width:${Math.min(100,t.p/n.protein*100)}%"></i></div>
-  <div class="grid4">${Object.keys(MEALS).map(m=>`<div class="stat"><b style="font-size:17px">${fl.filter(e=>e.m===m).reduce((a,e)=>a+e.k,0)}</b><span>${MEALS[m]} · орієнтир ${Math.round(n.target*MSPLIT[m]/10)*10}</span></div>`).join('')}</div>
+  <p class="small" style="margin:6px 0 0">Денна норма: <b>не більше ${n.target} ккал</b>. Так худнеш ≈ ${n.kgw.toFixed(1).replace('.',',')} кг на тиждень без втрати мʼязів.</p>
+  <div class="grid4">${Object.keys(MEALS).map(m=>`<div class="stat"><b style="font-size:17px">${fl.filter(e=>e.m===m).reduce((a,e)=>a+e.k,0)}</b><span>${MEALS[m]} · до ${Math.round(n.target*MSPLIT[m]/10)*10}</span></div>`).join('')}</div>
   ${k===today?hintHtml(n,t,fl):''}`:`<h2>Зʼїдено ${t.k} ккал</h2><p class="small muted">Заповни «Моя норма» нижче, і я покажу, скільки ще можна зʼїсти сьогодні.</p>`}</div>
  <div class="card"><h2>Додати їжу</h2><div id="fAdd">${addHtml()}</div>
   <div class="grid2" style="margin-top:10px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)"><button class="btn hot" data-a="fparse">Порахувати все</button><button class="btn" data-a="fphoto">Фото страви</button></div>
   <p class="small muted" style="margin-top:6px">${gkey()?'Фото рахує Gemini. Текст рахується за базою страв, а якщо щось не знайдеться, допоможе Gemini.':'Текст рахується за вбудованою базою домашніх страв. Щоб рахувати по фото, підключи безкоштовний Gemini внизу.'}</p>
   ${fq.length?`<p class="small" style="margin:10px 0 0"><b>Часто їси:</b></p><div class="chips">${fq.map(e=>`<button data-a="fq" data-v="${esc(e.n)}">${esc(e.n)} · ${e.k}</button>`).join('')}</div>`:''}
   <label class="f" for="fSearch">Пошук у базі</label><input id="fSearch" placeholder="борщ, гречка, сирники…" autocomplete="off"><div id="fRes" class="fres"></div></div>
+ <details class="card" ${calcTx?'open':''}><summary><h2 style="margin:0">Калькулятор калорій</h2></summary>
+  <p class="small muted" style="margin-top:4px">Просто дізнатися калорії, нічого не записуючи. Впиши страву (напр. «2 сирники зі сметаною») або одразу число, напр. «350».</p>
+  <textarea id="cTx" rows="2" placeholder="що порахувати?">${esc(calcTx)}</textarea><div id="cRes">${calcRes()}</div></details>
  <div class="card"><h2>${k===today?'Сьогодні':'Цього дня'} · ${t.k} ккал</h2>
-  ${fl.length?Object.keys(MEALS).filter(m=>fl.some(e=>e.m===m)).map(m=>{const es=fl.filter(e=>e.m===m);return `<h3 style="margin-top:12px">${MEALS[m]} · ${es.reduce((a,e)=>a+e.k,0)} ккал</h3><div class="list">${es.map(e=>`<div class="it fe">${e.ph?`<img data-mph="${esc(e.ph)}" alt="">`:''}<button class="fen" data-a="fedit" data-v="${esc(e.id)}"><b>${esc(e.n)}</b><span class="small muted">${e.g?e.g+' г · ':''}${e.p||0} г білка${e.src==='ai'?' · Gemini':''}</span></button><b>${e.k}</b><button class="x" data-a="fdel" data-v="${esc(e.id)}" aria-label="Видалити ${esc(e.n)}">×</button></div>`).join('')}</div>`}).join(''):'<p class="muted small">Ще нічого не записано.</p>'}</div>
+  ${fl.length?Object.keys(MEALS).filter(m=>fl.some(e=>e.m===m)).map(m=>{const es=fl.filter(e=>e.m===m);return `<h3 style="margin-top:12px">${MEALS[m]} · ${es.reduce((a,e)=>a+e.k,0)} ккал</h3><div class="list">${es.map(e=>`<div class="it fe">${e.ph?`<img data-mph="${esc(e.ph)}" alt="">`:''}<button class="fen" data-a="fedit" data-v="${esc(e.id)}"><b>${esc(e.n)}</b><span class="small muted">${e.g?e.g+' г · ':''}${e.p||0} г білка${e.src==='ai'?' · Gemini':''}</span></button><b>${e.k}</b><button class="x" data-a="fdel" data-v="${esc(e.id)}" aria-label="Видалити ${esc(e.n)}">×</button></div>`).join('')}</div>${es.filter(e=>e.cmp).map(e=>`<p class="small muted cmpl">Gemini ${e.cmp.ai} · база ${e.cmp.db??'—'}${e.cmp.db?` (${e.cmp.ai>=e.cmp.db?'+':''}${Math.round((e.cmp.ai/e.cmp.db-1)*100)}%)`:''} · записано: ${e.cmp.use==='ai'?'Gemini':'база'}</p>`).join('')}`}).join(''):'<p class="muted small">Ще нічого не записано.</p>'}</div>
  <div class="card"><h2>Останні 14 днів</h2><div class="bars wide">${days.map(d=>{const x=dayTot(d).k,cls=!n||!x?'under':x>n.target*1.05?'over':x>=n.target*.85?'full':'under';return `<div class="b"><small>${fmtD(d)}</small><span><i class="${cls}" style="width:${n?Math.min(100,x/n.target*100):Math.min(100,x/30)}%"></i></span><b style="font-size:11px">${x||''}</b></div>`}).join('')}</div>
-  <p class="small muted" style="margin-top:8px">${n?'Жовтий: у нормі (85–105%). Червоний: перебір. Сірий: менше норми або записано не все. ':''}${logged.length?`Середнє за ${logged.length} дн.: ${Math.round(avgOf(logged.map(d=>dayTot(d).k)))} ккал.`:''}</p></div>
+  <p class="small muted" style="margin-top:8px">${n?'Жовтий: у нормі (85–105%). Червоний: перебір. Сірий: менше норми або записано не все. ':''}${logged.length?`Середнє за ${logged.length} дн.: ${Math.round(avgOf(logged.map(d=>dayTot(d).k)))} ккал.`:''}</p><button class="btn ghost sm" style="margin-top:8px" data-a="tab" data-v="prog">Уся статистика</button></div>
  ${rt&&Math.abs(rt.real-n.tdee)>150?`<div class="card gate"><h2>Уточнення норми</h2><p class="small">За ${rt.days} днями записів і вагою реальна витрата ≈ <b>${rt.real} ккал</b> (формула дала ${n.tdee}). Вага змінюється на ${rt.week>0?'+':''}${rt.week.toFixed(2).replace('.',',')} кг на тиждень.</p><p class="small">Для твого темпу норма була б <b>${rt.next} ккал</b>. Якщо записуєш не все, реальна цифра нижча.</p>${rt.next!==n.target?`<button class="btn lime" data-a="fapply" data-v="${rt.next}">Поставити ${rt.next} ккал</button>`:''}</div>`:''}
  <details class="card" ${n?'':'open'}><summary><h2 style="margin:0">Моя норма</h2>${n?`<span class="tag">${n.target} ккал</span>`:''}</summary>
   <form id="nF"><div class="grid2"><div><label class="f" for="nSex">Стать</label><select id="nSex"><option value="m" ${st.sex!=='f'?'selected':''}>Чоловік</option><option value="f" ${st.sex==='f'?'selected':''}>Жінка</option></select></div>
@@ -1123,6 +1170,8 @@ function vFood(){const n=nutr(),today=dkey(),k=foodDay,fl=dayFood(k),t=dayTot(k)
    <label class="f" for="nAct">Активність</label><select id="nAct">${ACTS.map(([v,l])=>`<option value="${v}" ${(st.act||1.375)===v?'selected':''}>${l}</option>`).join('')}</select>
    <label class="f" for="nPace">Темп схуднення</label><select id="nPace">${PACES.map(([v,l])=>`<option value="${v}" ${(st.pace||20)===v?'selected':''}>${l}</option>`).join('')}</select>
    <label class="f" for="nOwn">Своя норма, ккал (необовʼязково)</label><input id="nOwn" inputmode="numeric" value="${st.kcalOwn??''}" placeholder="${n?'розрахунок: '+n.calc:'порожньо = за формулою'}">
+   <label class="f" for="nBuf">Запас до підрахунку</label><select id="nBuf">${[0,3,5,10].map(v=>`<option value="${v}" ${(st.buf??5)===v?'selected':''}>${v?'+'+v+'%':'без запасу'}${v===5?' (рекомендовано)':''}</option>`).join('')}</select>
+   <p class="small muted" style="margin-top:4px">Додається до калорій з бази і від Gemini, бо зазвичай ми недооцінюємо зʼїдене: олію, соуси, «шматочок». Калорії, які вписуєш числом, не змінюються.</p>
    <button class="btn hot wide" style="margin-top:12px">Зберегти</button></form>
   ${n?`<div class="list small" style="margin-top:12px"><div class="it"><span>Базовий обмін</span><b>${n.bmr} ккал</b></div><div class="it"><span>Витрата за день з активністю</span><b>${n.tdee} ккал</b></div><div class="it"><span>Норма для схуднення</span><b>${n.target} ккал</b></div><div class="it"><span>Очікуваний темп</span><b>≈ ${n.kgw.toFixed(2).replace('.',',')} кг на тиждень</b></div><div class="it"><span>Білок</span><b>${n.pmin}–${n.protein} г</b></div></div>`:''}
   <p class="small muted" style="margin-top:10px">Як рахую: базовий обмін за формулою Міффліна–Сан Жеора, множу на активність і віднімаю дефіцит. Білок 1,6–2,2 г на кг цільової ваги: так у дефіциті зберігаються мʼязи. Тренування вже враховані в нормі, тож «доїдати» їх не треба. Через 2–3 тижні записів я звірю норму з реальною вагою.</p>
@@ -1132,7 +1181,7 @@ function vFood(){const n=nutr(),today=dkey(),k=foodDay,fl=dayFood(k),t=dayTot(k)
   <p class="small muted" style="margin-top:10px">Ключ зберігається лише на цьому телефоні й не потрапляє в резервну копію. На безкоштовному тарифі Google може використовувати фото й тексти для покращення своїх продуктів, і їх можуть переглядати люди. Фотографуй лише тарілку.</p></div></div>`}
 async function fillMealPh(){for(const im of document.querySelectorAll('img[data-mph]'))im.src=await Store.url(im.dataset.mph)}
 function drawSearch(q){const box=$('#fRes');if(!box)return;const r=searchFood(q);
- box.innerHTML=r.map(f=>`<button data-a="fadd" data-v="${f[0]}"><span>${esc(f[1])}</span><span class="muted small">${esc(f[5])} · ${f[4]} г · ${Math.round(f[4]*f[2]/100)} ккал</span></button>`).join('')||(q.trim().length>=2?`<p class="small muted" style="margin-top:8px">Немає в базі.${gkey()?' Впиши це в поле прийому вище і натисни «Порахувати все»: Gemini оцінить.':' Впиши це в поле прийому вище: калорії можна буде вказати вручну.'}</p>`:'')}
+ box.innerHTML=r.map(f=>`<button data-a="fadd" data-v="${f[0]}"><span>${esc(f[1])}</span><span class="muted small">${esc(f[5])} · ${f[4]} г · ${Math.round(f[4]*f[2]/100*BUF())} ккал</span></button>`).join('')||(q.trim().length>=2?`<p class="small muted" style="margin-top:8px">Немає в базі.${gkey()?' Впиши це в поле прийому вище і натисни «Порахувати все»: Gemini оцінить.':' Впиши це в поле прийому вище: калорії можна буде вказати вручну.'}</p>`:'')}
 function openKey(){$('#mbox').onclick=null;$('#modal').hidden=false;
  $('#mbox').innerHTML=`<h2>Підключити Gemini</h2><ol class="small" style="padding-left:20px"><li>Відкрий <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> і увійди через Google.</li><li>Натисни «Create API key» і скопіюй ключ.</li><li>Встав його сюди.</li></ol>
  <label class="f" for="gkIn">Ключ</label><input id="gkIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="встав ключ">
@@ -1150,24 +1199,27 @@ function drawFC(){const f=FC;if(!f)return;$('#mbox').onclick=null;$('#modal').hi
   :`<div class="fci"><b>${esc(x.n)}</b><input data-fcg="${i}" value="${x.g}" inputmode="numeric" aria-label="Грами: ${esc(x.n)}"><b class="k" id="fck${i}">${itK(x)}</b><button class="x" data-a="fcdel" data-v="${i}" aria-label="Прибрати ${esc(x.n)}">×</button></div>`;
  const ms=f.multi?Object.keys(MEALS).filter(m=>f.texts[m]||f.items.some(x=>x.m===m)):[];
  const body=f.multi?ms.map(m=>{const ix=f.items.map((x,i)=>[x,i]).filter(([x])=>x.m===m),u=f.unk[m]||[];
-   return `<h3 style="margin-top:14px">${MEALS[m]} · <span id="fcm_${m}">${ix.reduce((a,[x])=>a+itK(x),0)}</span> ккал</h3>${ix.map(([x,i])=>row(x,i)).join('')}${u.length?`<p class="small" style="margin-top:6px">Не знайшов у базі: <b>${u.map(esc).join(', ')}</b></p>`:''}${f.notes[m]?`<p class="small muted" style="margin-top:6px">Gemini: ${esc(f.notes[m])}</p>`:''}<button class="btn ghost sm" style="margin-top:6px" data-a="fcman" data-v="${m}">+ вписати вручну</button>`}).join('')
+   const A=f.alt?.[m],dk=A?A.db.reduce((a,x)=>a+itK(x),0):0,ak=A?A.ai.reduce((a,x)=>a+itK(x),0):0;
+   const cmp=A?`<div class="cmpb"><p class="small">За базою ≈ <b>${A.db.length?dk:'—'}</b>${A.db.length&&A.unk.length?' (не все знайдено)':''} · Gemini ≈ <b>${ak}</b> ккал${A.db.length&&dk?` (${ak>=dk?'+':''}${Math.round((ak/dk-1)*100)}%)`:''}</p>${A.db.length?`<div class="seg seg2"><button data-a="fcuse" data-v="${m}:ai" class="${A.use==='ai'?'on':''}" aria-pressed="${A.use==='ai'}">Записати Gemini</button><button data-a="fcuse" data-v="${m}:db" class="${A.use==='db'?'on':''}" aria-pressed="${A.use==='db'}">Записати базу</button></div>`:''}</div>`:'';
+   return `<h3 style="margin-top:14px">${MEALS[m]} · <span id="fcm_${m}">${ix.reduce((a,[x])=>a+itK(x),0)}</span> ккал</h3>${cmp}${ix.map(([x,i])=>row(x,i)).join('')}${u.length?`<p class="small" style="margin-top:6px">Не знайшов у базі: <b>${u.map(esc).join(', ')}</b></p>`:''}${f.notes[m]?`<p class="small muted" style="margin-top:6px">Gemini: ${esc(f.notes[m])}</p>`:''}<button class="btn ghost sm" style="margin-top:6px" data-a="fcman" data-v="${m}">+ вписати вручну</button>`}).join('')
   :`<div>${f.items.map(row).join('')}</div>`;
  const anyUnk=f.multi&&ms.some(m=>(f.unk[m]||[]).length);
- B.innerHTML=`<h2>Перевір і збережи</h2>${f.prev?`<img class="fprev" src="${f.prev}" alt="" style="max-height:22vh">`:''}${f.multi?'':segHtml(f.meal,'fcm')}
+ B.innerHTML=`<h2>Перевір і збережи</h2>${f.prev?`<img class="fprev" src="${f.prev}" alt="" style="max-height:22vh">`:''}${f.multi&&!f.one?'':segHtml(f.meal,'fcm')}
  ${f.err?`<p class="hint bad">${esc(f.err)}</p>`:''}
  ${body}
- ${f.items.some(x=>!x.man)?'<p class="small muted" style="margin-top:4px">Числа в полях — грами. Зміни їх, і калорії перерахуються.</p>':''}
+ ${f.items.some(x=>!x.man)?`<p class="small muted" style="margin-top:4px">Числа в полях — грами. Зміни їх, і калорії перерахуються.${S.settings.buf?` Калорії вже із запасом +${S.settings.buf}%.`:''}</p>`:''}
  ${f.unknown?.length?`<p class="small">Не знайшов у базі: <b>${f.unknown.map(esc).join(', ')}</b>.${gkey()?' Натисни «Уточнити через Gemini» або впиши вручну.':' Впиши калорії вручну.'}</p>`:''}
  ${f.note?`<p class="small"><b>Gemini:</b> ${esc(f.note)}${f.conf==='low'?' Оцінка дуже приблизна.':''}</p>`:''}
  <div class="row" style="justify-content:space-between;margin-top:8px"><b>Разом</b><b class="big2" id="fctot">${tot} ккал</b></div>
- <div class="acts"><button class="btn hot" data-a="fcsave" ${f.items.length?'':'disabled'}>${f.multi?'Зберегти все':'Зберегти: '+MEALS[f.meal]}</button>
-  ${gkey()&&f.multi?`<button class="btn ${anyUnk?'lime':''}" data-a="fcai">${anyUnk?'Дорахувати невідоме через Gemini':'Перерахувати через Gemini'}</button>`:''}
+ <div class="acts"><button class="btn hot" data-a="fcsave" ${f.items.length?'':'disabled'}>${f.multi&&!f.one?'Зберегти все':'Зберегти: '+MEALS[f.meal]}</button>
+  ${gkey()&&f.multi&&!f.num?`<button class="btn ${anyUnk?'lime':''}" data-a="fcai">${anyUnk?'Дорахувати невідоме через Gemini':'Перерахувати через Gemini'}</button>`:''}
   ${gkey()&&!f.multi&&f.text&&!f.b64&&f.src!=='ai'?`<button class="btn ${f.unknown?.length?'lime':''}" data-a="fcai">Уточнити через Gemini</button>`:''}
   ${f.multi?'':'<button class="btn ghost" data-a="fcman">+ Вписати вручну</button>'}<button class="btn ghost" data-a="mclose">Скасувати</button></div>`}
 async function runAIMulti(meals){const f=FC;f.busy=true;f.err=null;drawFC();const errs=[];
  for(const m of meals){try{const out=await gGen([{text:'Опис зʼїденого: '+f.texts[m]}]);if(FC!==f)return;
    if(out.is_food===false||!Array.isArray(out.items)||!out.items.length){errs.push(MEALS[m]+': Gemini не впізнав їжу.');continue}
-   f.items=f.items.filter(x=>x.m!==m).concat(aiItems(out).map(x=>({...x,m})));f.unk[m]=[];if(out.note)f.notes[m]=String(out.note)}
+   const db=parseFood(f.texts[m]),ai=aiItems(out).map(x=>({...x,m}));(f.alt||={})[m]={db:db.items.map(x=>({...x,m})),ai,use:'ai',unk:db.unknown};
+   f.items=f.items.filter(x=>x.m!==m).concat(ai);f.unk[m]=[];if(out.note)f.notes[m]=String(out.note)}
   catch(e){if(FC!==f)return;if(e.code==='nokey'){FC=null;openKey();return}errs.push(aiMsg(e));if(['key','quota','net','geo'].includes(e.code))break}}
  for(const m of meals)if(!f.items.some(x=>x.m===m))f.items.push({man:true,m,n:f.texts[m].slice(0,60),k:0,p:0});
  f.busy=false;f.err=errs.length?[...new Set(errs)].join(' '):null;drawFC()}
@@ -1183,6 +1235,13 @@ $('#mealIn').onchange=async e=>{const file=e.target.files[0];e.target.value='';i
 Object.assign(ACT,{
  fday:v=>{const d=dkey(addDays(parseD(foodDay),+v));if(d>dkey())return;foodDay=d;fMeal=null;render()},
  fmeal:v=>{fMeal=v;const box=$('#fAdd');if(!box)return;box.innerHTML=addHtml();fitTA();const t=$('#fTx');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}},
+ cai:async()=>{const t=calcTx.trim();if(!t)return;calcBusy=true;calcErr='';updCalc();
+  try{const out=await gGen([{text:'Опис зʼїденого: '+t}]);if(out.is_food===false||!Array.isArray(out.items)||!out.items.length)calcErr='Gemini не впізнав тут їжу.';else calcAI={t,items:aiItems(out),note:String(out.note||'')}}
+  catch(e){if(e.code==='nokey'){calcBusy=false;updCalc();return openKey()}calcErr=aiMsg(e)}calcBusy=false;updCalc()},
+ clog:()=>{const r=calcItems();if(!r.items.length)return;const m=fMeal||autoMeal(),t=calcTx.trim(),items=r.items.map(x=>({...x,m}));
+  FC={multi:true,one:true,fromCalc:true,num:!!r.num,meal:m,texts:{[m]:t},items,unk:{[m]:r.unknown||[]},notes:r.note?{[m]:r.note}:{},alt:{},src:r.ai?'ai':'db'};
+  if(r.ai){const db=parseFood(t);FC.alt[m]={db:db.items.map(x=>({...x,m})),ai:items,use:'ai',unk:db.unknown}}drawFC()},
+ cclr:()=>{calcTx='';calcAI=null;calcErr='';const t=$('#cTx');if(t){t.value='';t.focus()}updCalc()},
  fparse:()=>{const dr=draft(),texts={};for(const m of Object.keys(MEALS)){const t=(dr[m]||'').trim();if(t)texts[m]=t}
   if(!Object.keys(texts).length){toast('Напиши, що зʼїв');$('#fTx')?.focus();return}
   const items=[],unk={};for(const[m,t]of Object.entries(texts)){const r=parseFood(t);r.items.forEach(x=>items.push({...x,m}));unk[m]=r.items.length||r.unknown.length?r.unknown:[t]}
@@ -1192,20 +1251,23 @@ Object.assign(ACT,{
  fphoto:()=>{if(!gkey())return openKey();$('#mealIn').click()},
  fpgo:()=>{if(!FC)return;FC.text=($('#fpNote')?.value||'').trim();runAI([{inline_data:{mime_type:'image/jpeg',data:FC.b64}},{text:FC.text?'Уточнення від користувача: '+FC.text:'Оціни їжу на фото.'}])},
  fcai:()=>{if(!FC)return;if(FC.multi){const ms=Object.keys(FC.texts),u=ms.filter(m=>(FC.unk[m]||[]).length);return runAIMulti(u.length?u:ms)}if(FC.text)runAI([{text:'Опис зʼїденого: '+FC.text}])},
- fcm:v=>{if(!FC)return;if(FC.stage==='photo')FC.text=$('#fpNote')?.value||'';FC.meal=v;fMeal=v;drawFC()},
+ fcuse:v=>{const[m,u]=String(v).split(':'),A=FC?.alt?.[m];if(!A||A.use===u)return;A.use=u;FC.items=FC.items.filter(x=>x.m!==m).concat(A[u]);FC.unk[m]=u==='db'?A.unk:[];drawFC()},
+ fcm:v=>{if(!FC)return;if(FC.one){const o=Object.keys(FC.texts)[0];if(o!==v){for(const key of ['texts','unk','notes','alt'])if(FC[key]&&o in FC[key]){FC[key][v]=FC[key][o];delete FC[key][o]}FC.items.forEach(x=>x.m=v);const A=FC.alt?.[v];if(A){A.db.forEach(x=>x.m=v);A.ai.forEach(x=>x.m=v)}}}if(FC.stage==='photo')FC.text=$('#fpNote')?.value||'';FC.meal=v;fMeal=v;drawFC()},
  fcdel:v=>{FC.items.splice(+v,1);drawFC()},
  fcman:v=>{FC.items.push({man:true,n:'',k:0,p:0,...(FC.multi?{m:v}:{})});drawFC();setTimeout(()=>document.querySelector(`[data-fcn="${FC.items.length-1}"]`)?.focus(),50)},
  mclose:()=>{$('#modal').hidden=true;FC=null},
  fadd:id=>{const f=FD[id];if(!f)return;FC={meal:fMeal||autoMeal(),items:[mkItem(f,f[4])],unknown:[],src:'db'};drawFC()},
- fq:name=>{const e=frequent().find(x=>x.n===name);if(!e)return;const it=e.g?{n:e.n,g:e.g,kpg:e.k/e.g,ppg:(e.p||0)/e.g,fid:e.fid,src:e.src}:{man:true,n:e.n,k:e.k,p:e.p};FC={meal:fMeal||autoMeal(),items:[it],unknown:[],src:e.src||'db'};drawFC()},
+ fq:name=>{const e=frequent().find(x=>x.n===name);if(!e)return;const it=e.g?{n:e.n,g:e.g,kpg:e.k/e.g,ppg:(e.p||0)/e.g,fid:e.fid,src:e.src,nobuf:true}:{man:true,n:e.n,k:e.k,p:e.p};FC={meal:fMeal||autoMeal(),items:[it],unknown:[],src:e.src||'db'};drawFC()},
  fcsave:async()=>{const f=FC;if(!f)return;const k=foodDay>dkey()?dkey():foodDay,arr=(S.food[k]||=[]),first=!arr.length,before=lvl(S.xp).L;let ph=null,n=0;
   const keep=f.items.filter(x=>itK(x)>0||(!x.man&&x.g>0));if(!keep.length){toast('Нічого зберігати: вкажи калорії');return}
   if(f.thumb){try{ph='m'+uid();await Store.putPhoto(ph,f.thumb)}catch{ph=null}}
-  for(const x of keep){arr.push({id:uid(),m:x.m||f.meal,n:(String(x.n||'').trim()||'Їжа').slice(0,60),g:x.man?null:x.g,k:itK(x),p:itP(x),src:x.src||f.src||'db',...(x.fid?{fid:x.fid}:{}),...(ph&&!n?{ph}:{}),t:Date.now()});n++}
-  let xp=0;if(first){xp=5;S.xp+=5}if(f.multi){const d=draft();for(const m of Object.keys(f.texts))delete d[m];const lim=dkey(addDays(new Date(),-7));for(const dk of Object.keys(S.fdrafts||{}))if(dk<lim||!Object.keys(S.fdrafts[dk]).length)delete S.fdrafts[dk]}
+  const grp={};for(const [m,A] of Object.entries(f.alt||{}))grp[m]={id:uid(),cmp:{db:A.db.length?A.db.reduce((a,x)=>a+itK(x),0):null,ai:A.ai.reduce((a,x)=>a+itK(x),0),use:A.use},done:false};
+  for(const x of keep){const G=grp[x.m||f.meal];arr.push({id:uid(),...(G?{grp:G.id,...(G.done?{}:{cmp:G.cmp})}:{}),m:x.m||f.meal,n:(String(x.n||'').trim()||'Їжа').slice(0,60),g:x.man?null:x.g,k:itK(x),p:itP(x),src:x.src||f.src||'db',...(x.fid?{fid:x.fid}:{}),...(ph&&!n?{ph}:{}),t:Date.now()});if(G)G.done=true;n++}
+  let xp=0;if(first){xp=5;S.xp+=5}if(f.fromCalc){calcTx='';calcAI=null}
+  if(f.multi){const d=draft();for(const m of Object.keys(f.texts))delete d[m];const lim=dkey(addDays(new Date(),-7));for(const dk of Object.keys(S.fdrafts||{}))if(dk<lim||!Object.keys(S.fdrafts[dk]).length)delete S.fdrafts[dk]}
   const got=checkAch();FC=null;$('#modal').hidden=true;save();render();
   if(got.length||lvl(S.xp).L>before)showResult({title:'Їжу записано',before,gains:[['Щоденник їжі',xp],...got.map(a=>['Досягнення: '+a.n,30])]});else toast(xp?'Записано · +5 XP':'Записано')},
- fdel:id=>{const arr=S.food[foodDay]||[],i=arr.findIndex(e=>e.id===id);if(i<0)return;const[e]=arr.splice(i,1);if(!arr.length)delete S.food[foodDay];
+ fdel:id=>{const arr=S.food[foodDay]||[],i=arr.findIndex(e=>e.id===id);if(i<0)return;const[e]=arr.splice(i,1);if(e.cmp&&e.grp){const o=arr.find(x=>x.grp===e.grp);if(o)o.cmp=e.cmp}if(!arr.length)delete S.food[foodDay];
   if(e.ph&&!Object.values(S.food).some(a=>a.some(x=>x.ph===e.ph)))Store.delPhoto(e.ph).catch(()=>{});save();render();toast('Видалено')},
  fedit:async id=>{const e=(S.food[foodDay]||[]).find(x=>x.id===id);if(!e)return;
   const r=await ask(e.n,`<label class="f" for="feV">${e.g?'Грами':'Калорії'}</label><input id="feV" inputmode="numeric" value="${e.g||e.k}"><label class="f" for="feM">Прийом їжі</label><select id="feM">${Object.entries(MEALS).map(([m,l])=>`<option value="${m}" ${m===e.m?'selected':''}>${l}</option>`).join('')}</select><p class="small muted" style="margin-top:8px">${e.k} ккал · ${e.p||0} г білка</p>`,[['Зберегти','hot'],['Скасувати','ghost']]);
@@ -1223,12 +1285,13 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(d.fck!=null&&FC){const x=FC.items[+d.fck];if(x){x.k=Math.max(0,Math.round(+t.value||0));updTot()}}
  if(d.fcn!=null&&FC){const x=FC.items[+d.fcn];if(x)x.n=t.value}
  if(t.id==='fpNote'&&FC)FC.text=t.value;
+ if(t.id==='cTx'){calcTx=t.value;if(calcAI&&calcAI.t!==calcTx.trim())calcAI=null;calcErr='';updCalc()}
  if(d.fdm){draft()[d.fdm]=t.value;save();t.style.height='auto';t.style.height=Math.max(44,t.scrollHeight+4)+'px';const es=$('#fE');if(es)es.textContent=estTxt(t.value);const sg=$('#fS_'+d.fdm);if(sg)sg.innerHTML=segSmall(d.fdm);const sm=$('#fSumm');if(sm)sm.innerHTML=sumHtml()}
  if(t.id==='fSearch')drawSearch(t.value)});
 document.addEventListener('submit',e=>{if(e.target.id!=='nF')return;e.preventDefault();const num=id=>+String($('#'+id).value).replace(',','.');
  const age=Math.round(num('nAge')),h=Math.round(num('nH')),kg=num('nKg'),own=Math.round(num('nOwn'));
  if(!(age>=14&&age<=90)){toast('Вкажи вік');return}if(!(h>=120&&h<=230)){toast('Вкажи зріст у см');return}if(!(kg>30&&kg<300)){toast('Вкажи вагу в кг');return}
- Object.assign(S.settings,{sex:$('#nSex').value,age,height:h,act:+$('#nAct').value,pace:+$('#nPace').value,kcalOwn:own>=1000&&own<=5000?own:null});
+ Object.assign(S.settings,{sex:$('#nSex').value,age,height:h,act:+$('#nAct').value,pace:+$('#nPace').value,kcalOwn:own>=1000&&own<=5000?own:null,buf:+($('#nBuf')?.value??5)});
  const lk=latestKg(S);if(lk==null||Math.abs(lk-kg)>=.05){const k=dkey(),ex=S.body.find(b=>b.date===k);if(ex)ex.kg=kg;else S.body.push({date:k,kg});if(S.settings.startKg==null)S.settings.startKg=kg}
  save();render();toast('Норму збережено')});
 
