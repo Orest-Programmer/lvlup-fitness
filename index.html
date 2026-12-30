@@ -215,6 +215,9 @@ details.card>summary::-webkit-details-marker{display:none}
 details.card>summary::after{content:'▾';margin-left:auto;color:var(--mute);font-size:18px}
 details[open].card>summary::after{content:'▴'}
 .fest{margin:4px 0 0}.fest:empty{display:none}
+.segf button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:6px 2px;line-height:1.2}
+.segf small{font-size:11px;font-weight:700;color:var(--mute)}.segf small.dr{color:var(--lime)}.segf button.on small{color:#fff}
+.fsumm{background:var(--bg);border-radius:12px;padding:8px 10px;margin:8px 0 0}
 .fprev{display:block;width:100%;max-height:40vh;object-fit:cover;border-radius:14px;margin:6px 0 10px}
 </style>
 </head>
@@ -775,6 +778,7 @@ document.addEventListener('submit',e=>{
 $('#importIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.workouts))throw 0;const pd=d.photoData||{};delete d.photoData;for(const[id,u]of Object.entries(pd)){try{await Store.putPhoto(id,await (await fetch(u)).blob())}catch{}}S={...fresh(),...d,settings:{...fresh().settings,...d.settings}};selDay=dkey();save();render();toast('Дані імпортовано')}catch{toast('Це не файл резервної копії')}};
 addEventListener('resize',()=>{if(tab==='prog')drawWeight()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R&&!R.paused)onTick()});
+const flush=()=>{if(saveT){clearTimeout(saveT);saveT=null;Store.save(S).catch(()=>{})}};document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',flush);
 
 /* ============ nutrition ============ */
 const MEALS={b:'Сніданок',l:'Обід',d:'Вечеря',s:'Перекус'},MSPLIT={b:.25,l:.35,d:.3,s:.1};
@@ -1066,6 +1070,16 @@ let foodDay=dkey(),fMeal=null,FC=null;
 const PH={b:'напр. вівсянка, банан, кава з молоком',l:'напр. тарілка борщу, 2 скибки хліба, котлета з пюре',d:'напр. гречка, куряче філе, салат',s:'напр. яблуко, 3 печива, чай з цукром'};
 function draft(){S.fdrafts||={};return S.fdrafts[foodDay]||={}}
 function estTxt(t){if(!String(t||'').trim())return '';const r=parseFood(t),k=r.items.reduce((a,x)=>a+itK(x),0);return (r.items.length?`≈ ${k} ккал за базою`:'')+(r.unknown.length?`${r.items.length?' · ':''}не знайшов: ${r.unknown.join(', ')}${gkey()?' (порахує Gemini)':''}`:'')}
+const MACC={b:'сніданок',l:'обід',d:'вечерю',s:'перекус'};
+const draftK=m=>{const t=draft()[m];return t&&t.trim()?parseFood(t).items.reduce((a,x)=>a+itK(x),0):null};
+function segSmall(m){const dk=draftK(m);if(dk!=null)return `<small class="dr">≈ ${dk}</small>`;const sk=dayFood(foodDay).filter(e=>e.m===m).reduce((a,e)=>a+e.k,0);return `<small>${sk?'✓ '+sk:'&nbsp;'}</small>`}
+function sumHtml(){const ms=Object.keys(MEALS).filter(m=>(draft()[m]||'').trim());if(!ms.length)return '';const tot=ms.reduce((a,m)=>a+(draftK(m)||0),0);
+ return `<p class="small fsumm">До підрахунку: ${ms.map(m=>`${MEALS[m]} ≈ ${draftK(m)}`).join(', ')}${ms.length>1?`. <b>Разом ≈ ${tot} ккал</b>`:''}</p>`}
+function addHtml(){const m=fMeal||autoMeal(),dr=draft();
+ return `<div class="seg segf" role="group" aria-label="Прийом їжі">${Object.entries(MEALS).map(([k,l])=>`<button data-a="fmeal" data-v="${k}" class="${k===m?'on':''}" aria-pressed="${k===m}"><span>${l}</span><span id="fS_${k}">${segSmall(k)}</span></button>`).join('')}</div>
+ <label class="f" for="fTx">Що зʼїв на ${MACC[m]}?</label><textarea id="fTx" data-fdm="${m}" rows="2" placeholder="${esc(PH[m])}">${esc(dr[m]||'')}</textarea>
+ <p class="small muted fest" id="fE">${esc(estTxt(dr[m]))}</p><div id="fSumm">${sumHtml()}</div>
+ <p class="small muted" style="margin-top:6px">Обери прийом, впиши, що зʼїв, і переходь до наступного. Написане зберігається до кінця дня. Коли все готово, натисни «Порахувати все».</p>`}
 function fitTA(){document.querySelectorAll('textarea[data-fdm]').forEach(t=>{t.style.height='auto';t.style.height=Math.max(44,t.scrollHeight+4)+'px'})}
 const aiItems=out=>out.items.map(x=>{const g=Math.max(1,Math.round(+x.grams||0)),k=Math.max(0,Math.round(+x.kcal||0)),p=Math.max(0,+x.protein_g||0);return{n:String(x.name||'Страва').slice(0,60),g,kpg:k/g,ppg:p/g,src:'ai'}});
 const autoMeal=()=>{const h=new Date().getHours();return h<11?'b':h<16?'l':h<21?'d':'s'};
@@ -1091,8 +1105,7 @@ function vFood(){const n=nutr(),today=dkey(),k=foodDay,fl=dayFood(k),t=dayTot(k)
   <div class="meter y"><i style="width:${Math.min(100,t.p/n.protein*100)}%"></i></div>
   <div class="grid4">${Object.keys(MEALS).map(m=>`<div class="stat"><b style="font-size:17px">${fl.filter(e=>e.m===m).reduce((a,e)=>a+e.k,0)}</b><span>${MEALS[m]} · орієнтир ${Math.round(n.target*MSPLIT[m]/10)*10}</span></div>`).join('')}</div>
   ${k===today?hintHtml(n,t,fl):''}`:`<h2>Зʼїдено ${t.k} ккал</h2><p class="small muted">Заповни «Моя норма» нижче, і я покажу, скільки ще можна зʼїсти сьогодні.</p>`}</div>
- <div class="card"><h2>Додати їжу</h2><p class="small muted" style="margin-top:-6px">Впиши один прийом або всі одразу і натисни «Порахувати все». Написане не зникає, тож можна дописувати протягом дня.</p>
-  ${Object.entries(MEALS).map(([m,l])=>{const kc=fl.filter(e=>e.m===m).reduce((a,e)=>a+e.k,0);return `<label class="f" for="fT_${m}">${l}${kc?` <span class="muted small">· уже записано ${kc} ккал</span>`:''}</label><textarea id="fT_${m}" data-fdm="${m}" rows="1" placeholder="${esc(PH[m])}">${esc(dr[m]||'')}</textarea><p class="small muted fest" id="fE_${m}">${esc(estTxt(dr[m]))}</p>`}).join('')}
+ <div class="card"><h2>Додати їжу</h2><div id="fAdd">${addHtml()}</div>
   <div class="grid2" style="margin-top:10px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)"><button class="btn hot" data-a="fparse">Порахувати все</button><button class="btn" data-a="fphoto">Фото страви</button></div>
   <p class="small muted" style="margin-top:6px">${gkey()?'Фото рахує Gemini. Текст рахується за базою страв, а якщо щось не знайдеться, допоможе Gemini.':'Текст рахується за вбудованою базою домашніх страв. Щоб рахувати по фото, підключи безкоштовний Gemini внизу.'}</p>
   ${fq.length?`<p class="small" style="margin:10px 0 0"><b>Часто їси:</b></p><div class="chips">${fq.map(e=>`<button data-a="fq" data-v="${esc(e.n)}">${esc(e.n)} · ${e.k}</button>`).join('')}</div>`:''}
@@ -1169,8 +1182,9 @@ $('#mealIn').onchange=async e=>{const file=e.target.files[0];e.target.value='';i
   const thumb=await new Promise(r=>t.toBlob(r,'image/jpeg',.7));FC={stage:'photo',meal:fMeal||autoMeal(),items:[],b64:u.split(',')[1],prev:u,thumb,text:'',src:'ai'};drawFC()}catch{toast('Не вдалося відкрити фото')}};
 Object.assign(ACT,{
  fday:v=>{const d=dkey(addDays(parseD(foodDay),+v));if(d>dkey())return;foodDay=d;fMeal=null;render()},
+ fmeal:v=>{fMeal=v;const box=$('#fAdd');if(!box)return;box.innerHTML=addHtml();fitTA();const t=$('#fTx');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}},
  fparse:()=>{const dr=draft(),texts={};for(const m of Object.keys(MEALS)){const t=(dr[m]||'').trim();if(t)texts[m]=t}
-  if(!Object.keys(texts).length){toast('Напиши, що зʼїв');document.querySelector('[data-fdm]')?.focus();return}
+  if(!Object.keys(texts).length){toast('Напиши, що зʼїв');$('#fTx')?.focus();return}
   const items=[],unk={};for(const[m,t]of Object.entries(texts)){const r=parseFood(t);r.items.forEach(x=>items.push({...x,m}));unk[m]=r.items.length||r.unknown.length?r.unknown:[t]}
   FC={multi:true,meal:Object.keys(texts)[0],items,unk,texts,notes:{},src:'db'};
   const bad=Object.keys(texts).filter(m=>!items.some(x=>x.m===m));if(bad.length&&gkey())return runAIMulti(bad);
@@ -1209,7 +1223,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(d.fck!=null&&FC){const x=FC.items[+d.fck];if(x){x.k=Math.max(0,Math.round(+t.value||0));updTot()}}
  if(d.fcn!=null&&FC){const x=FC.items[+d.fcn];if(x)x.n=t.value}
  if(t.id==='fpNote'&&FC)FC.text=t.value;
- if(d.fdm){draft()[d.fdm]=t.value;save();t.style.height='auto';t.style.height=Math.max(44,t.scrollHeight+4)+'px';const es=$('#fE_'+d.fdm);if(es)es.textContent=estTxt(t.value)}
+ if(d.fdm){draft()[d.fdm]=t.value;save();t.style.height='auto';t.style.height=Math.max(44,t.scrollHeight+4)+'px';const es=$('#fE');if(es)es.textContent=estTxt(t.value);const sg=$('#fS_'+d.fdm);if(sg)sg.innerHTML=segSmall(d.fdm);const sm=$('#fSumm');if(sm)sm.innerHTML=sumHtml()}
  if(t.id==='fSearch')drawSearch(t.value)});
 document.addEventListener('submit',e=>{if(e.target.id!=='nF')return;e.preventDefault();const num=id=>+String($('#'+id).value).replace(',','.');
  const age=Math.round(num('nAge')),h=Math.round(num('nH')),kg=num('nKg'),own=Math.round(num('nOwn'));
@@ -1219,7 +1233,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='nF')return;e.preventDef
  save();render();toast('Норму збережено')});
 
 /* ============ boot ============ */
-try{if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!R&&!FC)location.reload()})}}catch{}
 try{navigator.storage?.persist?.()}catch{}
 (async()=>{await detect();try{const d=await Store.load();if(d&&d.v)S={...fresh(),...d,settings:{...fresh().settings,...d.settings}}}catch{toast('Не вдалося завантажити дані')}render()})();
 }
