@@ -93,6 +93,7 @@ button.day{width:100%;min-height:58px;cursor:pointer;font:inherit}
 .demo{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:3/2}
 .demo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .demo .f2{animation:flip 2s linear infinite}
+.demo .fr{opacity:0;transition:opacity .16s linear}.demo .fr.on{opacity:1}.demo .fr:first-child{opacity:1}
 @keyframes flip{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
 .demo.none{display:grid;place-content:center;background:var(--vio);color:#fff;text-align:center;padding:16px;font-weight:700}
 @media (prefers-reduced-motion:reduce){.demo .f2{animation:none;opacity:0}.xpbar i{transition:none}}
@@ -307,18 +308,18 @@ const EX={
   {n:'Підйом ніг у висі на турніку',img:'Hanging_Leg_Raise',r:[6,10],en:'hanging leg raise form'}]}
 };
 const CARDIO={
- march:{n:'Марш на місці з високими колінами',en:'high knee march low impact',cue:['Коліна до рівня стегна','Активно працюй руками']},
- box:{n:'Бокс у повітрі',en:'shadow boxing beginner cardio',cue:['Ноги пружинять','Удари прямі, кулаки до підборіддя']},
- jacks:{n:'Стрибки «джампінг-джек»',en:'jumping jacks proper form',cue:['Приземляйся м’яко на носки','Руки над головою']},
+ march:{n:'Марш на місці з високими колінами',img:'High_Knees',en:'high knee march low impact',cue:['Коліна до рівня стегна','Активно працюй руками']},
+ box:{n:'Бокс у повітрі',img:'Shadow_Boxing',en:'shadow boxing beginner cardio',cue:['Ноги пружинять','Удари прямі, кулаки до підборіддя']},
+ jacks:{n:'Стрибки «джампінг-джек»',img:'Jumping_Jacks',en:'jumping jacks proper form',cue:['Приземляйся м’яко на носки','Руки над головою']},
  skip:{n:'Швидкий біг на місці',img:'Fast_Skipping',en:'high knees running in place',cue:['Короткі швидкі кроки','Корпус рівно']},
  climber:{n:'Альпініст',img:'Mountain_Climbers',en:'mountain climbers form',cue:['Плечі над долонями','Таз не задирай']},
  jumpsq:{n:'Присід зі стрибком',img:'Freehand_Jump_Squat',en:'jump squat form',cue:['М’яке приземлення в присід','Коліна за носками']},
- burpee:{n:'Берпі',en:'burpee proper form',cue:['Можна без віджимання','Тримай рівний темп']},
+ burpee:{n:'Берпі',img:'Burpee',en:'burpee proper form',cue:['Можна без віджимання','Тримай рівний темп']},
  stepup:{n:'Кроки на сходинку в темпі',img:'Step-up_with_Knee_Raise',en:'step ups cardio workout',cue:['Міняй ногу кожні 30 с','Спина рівна, ставь усю стопу']}
 };
 const LISS=[['march','box','stepup','march'],['march','box','stepup','box'],['skip','box','stepup','march'],['skip','box','stepup','jacks']];
 const KIND={home:'домашнє кардіо',walk:'прогулянка',bike:'велосипед',other:'активність'};
-const WARM=[{n:'Кола руками',img:'Arm_Circles'},{n:'Кола стегном, по 20 с кожна нога',img:'Standing_Hip_Circles'},{n:'Марш на місці',en:'march in place warm up'},{n:'Повільні присідання',img:'Bodyweight_Squat'},{n:'«Найкраща розтяжка у світі»',img:'Worlds_Greatest_Stretch',en:'worlds greatest stretch'},{n:'Динамічна розтяжка грудей',img:'Dynamic_Chest_Stretch'}];
+const WARM=[{n:'Кола руками',img:'Arm_Circles'},{n:'Кола стегном, по 20 с кожна нога',img:'Standing_Hip_Circles'},{n:'Марш на місці',img:'High_Knees',en:'march in place warm up'},{n:'Повільні присідання',img:'Bodyweight_Squat'},{n:'«Найкраща розтяжка у світі»',img:'Worlds_Greatest_Stretch',en:'worlds greatest stretch'},{n:'Динамічна розтяжка грудей',img:'Dynamic_Chest_Stretch'}];
 const COOL=[{n:'Поза дитини',img:'Childs_Pose'},{n:'Кішка-корова',img:'Cat_Stretch'},{n:'Згиначі стегна, по 20 с',img:'Kneeling_Hip_Flexor'},{n:'Задня поверхня стегна, по 20 с',img:'Seated_Floor_Hamstring_Stretch'},{n:'Коліна до грудей',img:'Hug_Knees_To_Chest'},{n:'Спокійне дихання: вдих 4 с, видих 6 с'}];
 const PLAN={A:{n:'Присід, віджимання, турнік',ex:['squat','push','pull','core']},B:{n:'Таз, випади, трицепс, прес',ex:['hinge','lunge','dip','abs']}};
 const TESTS=[
@@ -417,8 +418,16 @@ function buildSteps(type,stage,deload){const st=[];
 const estMin=(type,stage,dl)=>Math.round(buildSteps(type,stage,dl).reduce((a,s)=>a+(s.sec||(variant(s.id,stage).side?70:45)),0)/60);
 
 /* ============ UI bits ============ */
+/* demo frames: _0 start, _1 end; where made, _f0…_f4 = smooth motion frames */
+const XF=new Set(["Arm_Circles", "Bench_Dips", "Bodyweight_Squat", "Bodyweight_Walking_Lunge", "Burpee", "Butt_Lift_Bridge", "Cat_Stretch", "Childs_Pose", "Chin-Up", "Dead_Bug", "Dynamic_Chest_Stretch", "Fast_Skipping", "Freehand_Jump_Squat", "Hanging_Leg_Raise", "High_Knees", "Hug_Knees_To_Chest", "Incline_Push-Up", "Jumping_Jacks", "Kneeling_Hip_Flexor", "Mountain_Climbers", "Plank", "Pullups", "Push-Ups_With_Feet_Elevated", "Pushups", "Reverse_Crunch", "Scapular_Pull-Up", "Seated_Floor_Hamstring_Stretch", "Shadow_Boxing", "Side_Bridge", "Single_Leg_Glute_Bridge", "Split_Squats", "Standing_Hip_Circles", "Step-up_with_Knee_Raise", "Superman", "Worlds_Greatest_Stretch"]);
+const frames=img=>XF.has(img)?['f0','f1','f2','f3','f4']:['0','1'];
 function demo(img,alt,big){if(!img)return `<div class="demo none">${esc(alt||'Без фото: дивись відео')}</div>`;
- return `<div class="demo"><img src="ex/${img}_0.jpg" alt="${esc(alt)}" loading="lazy"><img class="f2" src="ex/${img}_1.jpg" alt="" loading="lazy"></div>`}
+ const f=frames(img);return `<div class="demo" data-fr="${f.length}">${f.map((x,i)=>`<img class="fr" src="ex/${img}_${x}.jpg" alt="${i?'':esc(alt)}" ${i?'aria-hidden="true"':''} loading="lazy">`).join('')}</div>`}
+/* ping-pong player: hold at start and end, quick in-betweens; frames stack so no dark flash */
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+setInterval(()=>{if(document.hidden||RM.matches)return;const t=Date.now();document.querySelectorAll('.demo[data-fr]').forEach(d=>{const n=+d.dataset.fr,
+ seq=n>2?[[0,650],[1,150],[2,150],[3,150],[4,650],[3,150],[2,150],[1,150]]:[[0,1000],[1,1000]],tot=seq.reduce((a,x)=>a+x[1],0);let r=t%tot,k=0;for(const[f,ms]of seq){if(r<ms){k=f;break}r-=ms}
+ if(d._k===k)return;d._k=k;[...d.children].forEach((im,i)=>im.classList.toggle('on',i<=k))})},60);
 function thumb(img,label){return img?`<div class="thumb"><img src="ex/${img}_1.jpg" alt="" loading="lazy"></div>`:`<div class="thumb"><div class="noimg">${esc(label)}</div></div>`}
 const repTxt=v=>v.sec?`${v.sec} с${v.side?' на сторону':''}`:`${v.r[0]}–${v.r[1]} повт.${v.side?' на сторону':''}`;
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
@@ -598,7 +607,7 @@ function vMore(){const li=lvl(S.xp);
   <p class="small muted" style="margin-top:12px">Рівень ${li.L} · ${S.xp} XP усього · ${SERVER?'дані зберігаються на ПК':'дані зберігаються в цьому браузері'}</p>
   <div class="row"><button class="btn ghost sm" data-a="export">Резервна копія</button><button class="btn ghost sm" data-a="import">Імпорт</button><button class="btn ghost sm" data-a="reset">Скинути все</button></div>
  </div>
- <p class="small muted" style="text-align:center">Фото вправ: free-exercise-db (public domain).</p></div>`}
+ <p class="small muted" style="text-align:center">Фото вправ: free-exercise-db (public domain). Рух між кадрами домальовано Wan 2.2, а джампінг-джек, берпі, марш і бокс згенеровано повністю.</p></div>`}
 
 const VIEWS={home:vHome,food:vFood,prog:vProg,photo:vPhoto,more:vMore};
 function render(){if(!S.settings.onboarded)return onboard();
