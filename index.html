@@ -372,7 +372,7 @@ const Store={
 };
 async function detect(){try{const c=new AbortController();setTimeout(()=>c.abort(),1500);const r=await fetch('/api/ping',{signal:c.signal,cache:'no-store'});SERVER=r.ok&&(await r.json()).app==='lvlup'}catch{SERVER=false}}
 
-const fresh=()=>({v:1,created:dkey(),xp:0,stage:0,maxStage:0,workouts:[],body:[],photos:[],tests:[],ach:{},rec:{},lastKg:{},active:null,steps:{},cardio:[],food:{},fdrafts:{},settings:{buf:5,name:'',days:[0,2,4],sound:true,onboarded:false,goalKg:null,startKg:null,stepGoal:8000,deload:true,sex:'m',age:null,height:null,act:1.375,pace:20,kcalOwn:null},demo:false});
+const fresh=()=>({v:1,created:dkey(),xp:0,stage:0,maxStage:0,workouts:[],body:[],photos:[],tests:[],ach:{},rec:{},lastKg:{},active:null,steps:{},cardio:[],food:{},fdrafts:{},fscore:{},settings:{buf:5,name:'',days:[0,2,4],sound:true,onboarded:false,goalKg:null,startKg:null,stepGoal:8000,deload:true,sex:'m',age:null,height:null,act:1.375,pace:20,kcalOwn:null},demo:false});
 let S=fresh(),tab='home',saveT;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>Store.save(S).catch(()=>toast('Не вдалося зберегти. Сервер на ПК запущений?')),250)}
 
@@ -511,6 +511,7 @@ function foodStatsHtml(){if(!Object.values(S.food||{}).some(a=>a.length))return 
   <div class="row small muted" style="justify-content:space-between;margin-top:-4px"><span>${fmtD(days[0])}</span>${n?`<span style="color:var(--ok)">пунктир: норма ${n.target}</span>`:''}<span>сьогодні</span></div>`;
  return `<div class="card"><h2>Харчування</h2>
   <p class="small muted" style="margin-top:-6px">Останні 7 днів</p><div class="grid3"><div class="stat"><b>${av(d7)}</b><span>ккал на день</span></div><div class="stat"><b>${n?`${inT(d7)}/${d7.length}`:'—'}</b><span>днів у нормі</span></div><div class="stat"><b>${ap(d7)}</b><span>г білка${n?`, ціль ${n.protein}`:''}</span></div></div>
+  ${(()=>{const v=back(7).map(k=>S.fscore?.[k]||0),sum=v.reduce((x,y)=>x+y,0),pl=v.filter(x=>x>0).length,mi=v.filter(x=>x<0).length;return pl||mi?`<p class="small" style="margin:8px 0 0">XP за харчування: <b style="color:${sum>=0?'var(--ok)':'var(--bad)'}">${sum>0?'+':''}${sum}</b> <span class="muted">(у нормі ${pl}, перебір ${mi})</span></p>`:''})()}
   ${svg}
   <div class="list small" style="margin-top:10px">
    ${n&&d7.length?`<div class="it"><span>Дефіцит за 7 днів</span><b>${def>0?'≈ '+def+' ккал ≈ '+(def/7700).toFixed(2).replace('.',',')+' кг жиру':'немає, їси вище витрати'}</b></div>`:''}
@@ -742,6 +743,7 @@ function makeDemo(){S=fresh();S.demo=true;S.settings={name:'Орест',days:[0,
  Object.assign(S.settings,{sex:'m',age:32,height:180,act:1.375,pace:20,kcalOwn:null});
  const DM=[['b','вівсянка на молоці, банан, кава з молоком'],['l','тарілка борщу зі сметаною, 2 скибки чорного хліба, котлета з гречкою'],['s','яблуко, кефір'],['d','куряче філе, салат з огірків і помідорів']];
  for(let i=0;i<10;i++){const k=dkey(addDays(new Date(),-i)),arr=[];DM.forEach(([m,t],j)=>{if(i===0&&j>1)return;if(i%3===1&&j===2)return;parseFood(t).items.forEach(x=>arr.push({id:uid(),m,n:x.n,g:x.g,k:itK(x),p:itP(x),src:'db',fid:x.fid,t:Date.now()-i*864e5+j}))});if(i%4===2)arr.push({id:uid(),m:'s',n:'Цукерка',g:30,k:135,p:1,src:'db',t:Date.now()-i*864e5+9});S.food[k]=arr}
+ S.fscore={};S.fscoreFrom=dkey(addDays(new Date(),-9));scoreFood();
  checkAch()}
 
 /* ============ events ============ */
@@ -1040,6 +1042,14 @@ function realTdee(n){if(!n)return null;const days=[];for(let i=1;i<=21;i++){cons
  const t0=parseD(b[0].date)/864e5,xs=b.map(x=>parseD(x.date)/864e5-t0),ys=b.map(x=>x.kg);if(xs.at(-1)<10)return null;
  const mx=avgOf(xs),my=avgOf(ys),sl=xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/xs.reduce((a,x)=>a+(x-mx)**2,0);
  const intake=Math.round(avgOf(days)),real=Math.round(intake-sl*7700);return{intake,real,week:sl*7,days:days.length,next:r50(Math.max(n.floor,real*(1-(S.settings.pace||20)/100)))}}
+function dayScore(k,n){const x=dayTot(k).k;if(!n||x<800)return 0;const r=x/n.target;return r>1.3?-30:r>1.15?-20:r>1.05?-10:r>=.85?10:0}
+const scoreTxt=v=>v>0?`у нормі, +${v} XP`:v<0?`перебір, ${v} XP`:'';
+function scoreFood(){const n=nutr();if(!n)return[];S.fscore||={};const t=dkey(),lim=dkey(addDays(new Date(),-7)),out=[];S.fscoreFrom||=t;
+ const ks=new Set([...Object.keys(S.food||{}),...Object.keys(S.fscore)]);
+ for(const k of ks){if(k>=t||k<lim||k<S.fscoreFrom)continue;const sc=dayScore(k,n),pv=S.fscore[k]??0;if(sc!==pv){S.xp=Math.max(0,S.xp+sc-pv);S.fscore[k]=sc;out.push([k,sc,pv])}}
+ return out.sort((a,b)=>a[0]<b[0]?1:-1)}
+function scoreToast(ch){if(!ch.length)return;const[k,sc,pv]=ch[0],d=sc-pv,who=k===dkey(addDays(new Date(),-1))?'Вчора':fmtD(k);
+ toast(sc?`${who}: ${scoreTxt(sc)}${pv?` (зміна ${d>0?'+':''}${d})`:''}`:`${who}: бали за день скасовано, ${d>0?'+':''}${d} XP`)}
 function foodStreak(s){let best=0,run=0,prev=null;for(const k of Object.keys(s.food||{}).filter(k=>(s.food[k]||[]).length).sort()){run=prev&&dkey(addDays(parseD(prev),1))===k?run+1:1;best=Math.max(best,run);prev=k}return best}
 function daysInTarget(s){const n=nutr();if(!n)return 0;const t=dkey();return Object.keys(s.food||{}).filter(k=>{if(k>=t)return false;const x=(s.food[k]||[]).reduce((a,e)=>a+(e.k||0),0);return x>=n.target*.85&&x<=n.target*1.05}).length}
 ACH.push({id:'food1',n:'Щоденник їжі',d:'Перший запис їжі',t:s=>Object.values(s.food||{}).some(a=>a.length)},
@@ -1147,6 +1157,7 @@ function vFood(){const n=nutr(),today=dkey(),k=foodDay,fl=dayFood(k),t=dayTot(k)
   <div class="row small" style="justify-content:space-between"><span>Білок <b>${t.p}</b> / ${n.protein} г</span><span class="muted">мінімум ${n.pmin} г</span></div>
   <div class="meter y"><i style="width:${Math.min(100,t.p/n.protein*100)}%"></i></div>
   <p class="small" style="margin:6px 0 0">Денна норма: <b>не більше ${n.target} ккал</b>. Так худнеш ≈ ${n.kgw.toFixed(1).replace('.',',')} кг на тиждень без втрати мʼязів.</p>
+  ${k<today?(S.fscore?.[k]?`<p class="small" style="margin:6px 0 0">Бали за цей день: <b style="color:${S.fscore[k]>0?'var(--ok)':'var(--bad)'}">${scoreTxt(S.fscore[k])}</b></p>`:t.k&&t.k<800?'<p class="small muted" style="margin:6px 0 0">Записано менше 800 ккал, тому бали за день не нараховані.</p>':''):'<p class="small muted" style="margin:6px 0 0">Коли день закінчиться: у нормі +10 XP, перебір −10, −20 або −30 XP.</p>'}
   <div class="grid4">${Object.keys(MEALS).map(m=>`<div class="stat"><b style="font-size:17px">${fl.filter(e=>e.m===m).reduce((a,e)=>a+e.k,0)}</b><span>${MEALS[m]} · до ${Math.round(n.target*MSPLIT[m]/10)*10}</span></div>`).join('')}</div>
   ${k===today?hintHtml(n,t,fl):''}`:`<h2>Зʼїдено ${t.k} ккал</h2><p class="small muted">Заповни «Моя норма» нижче, і я покажу, скільки ще можна зʼїсти сьогодні.</p>`}</div>
  <div class="card"><h2>Додати їжу</h2><div id="fAdd">${addHtml()}</div>
@@ -1174,6 +1185,7 @@ function vFood(){const n=nutr(),today=dkey(),k=foodDay,fl=dayFood(k),t=dayTot(k)
    <p class="small muted" style="margin-top:4px">Додається до калорій з бази і від Gemini, бо зазвичай ми недооцінюємо зʼїдене: олію, соуси, «шматочок». Калорії, які вписуєш числом, не змінюються.</p>
    <button class="btn hot wide" style="margin-top:12px">Зберегти</button></form>
   ${n?`<div class="list small" style="margin-top:12px"><div class="it"><span>Базовий обмін</span><b>${n.bmr} ккал</b></div><div class="it"><span>Витрата за день з активністю</span><b>${n.tdee} ккал</b></div><div class="it"><span>Норма для схуднення</span><b>${n.target} ккал</b></div><div class="it"><span>Очікуваний темп</span><b>≈ ${n.kgw.toFixed(2).replace('.',',')} кг на тиждень</b></div><div class="it"><span>Білок</span><b>${n.pmin}–${n.protein} г</b></div></div>`:''}
+  <p class="small muted" style="margin-top:10px"><b>Бали.</b> День рахується після його завершення, якщо записано від 800 ккал. У нормі (85–105%) +10 XP. Перебір до 15% −10 XP, до 30% −20 XP, більше −30 XP. Якщо допишеш день пізніше, бали перерахуються.</p>
   <p class="small muted" style="margin-top:10px">Як рахую: базовий обмін за формулою Міффліна–Сан Жеора, множу на активність і віднімаю дефіцит. Білок 1,6–2,2 г на кг цільової ваги: так у дефіциті зберігаються мʼязи. Тренування вже враховані в нормі, тож «доїдати» їх не треба. Через 2–3 тижні записів я звірю норму з реальною вагою.</p>
   <p class="small muted">Калорії в базі й від Gemini приблизні, похибка 15–25%. Головне — рахувати однаково щодня. Це не медична порада.</p></details>
  <div class="card"><h2>Фото через Gemini</h2>
@@ -1265,15 +1277,15 @@ Object.assign(ACT,{
   for(const x of keep){const G=grp[x.m||f.meal];arr.push({id:uid(),...(G?{grp:G.id,...(G.done?{}:{cmp:G.cmp})}:{}),m:x.m||f.meal,n:(String(x.n||'').trim()||'Їжа').slice(0,60),g:x.man?null:x.g,k:itK(x),p:itP(x),src:x.src||f.src||'db',...(x.fid?{fid:x.fid}:{}),...(ph&&!n?{ph}:{}),t:Date.now()});if(G)G.done=true;n++}
   let xp=0;if(first){xp=5;S.xp+=5}if(f.fromCalc){calcTx='';calcAI=null}
   if(f.multi){const d=draft();for(const m of Object.keys(f.texts))delete d[m];const lim=dkey(addDays(new Date(),-7));for(const dk of Object.keys(S.fdrafts||{}))if(dk<lim||!Object.keys(S.fdrafts[dk]).length)delete S.fdrafts[dk]}
-  const got=checkAch();FC=null;$('#modal').hidden=true;save();render();
-  if(got.length||lvl(S.xp).L>before)showResult({title:'Їжу записано',before,gains:[['Щоденник їжі',xp],...got.map(a=>['Досягнення: '+a.n,30])]});else toast(xp?'Записано · +5 XP':'Записано')},
+  const sch=scoreFood();const got=checkAch();FC=null;$('#modal').hidden=true;save();render();scoreToast(sch);
+  if(got.length||lvl(S.xp).L>before)showResult({title:'Їжу записано',before,gains:[['Щоденник їжі',xp],...got.map(a=>['Досягнення: '+a.n,30])]});else if(!sch.length)toast(xp?'Записано · +5 XP':'Записано')},
  fdel:id=>{const arr=S.food[foodDay]||[],i=arr.findIndex(e=>e.id===id);if(i<0)return;const[e]=arr.splice(i,1);if(e.cmp&&e.grp){const o=arr.find(x=>x.grp===e.grp);if(o)o.cmp=e.cmp}if(!arr.length)delete S.food[foodDay];
-  if(e.ph&&!Object.values(S.food).some(a=>a.some(x=>x.ph===e.ph)))Store.delPhoto(e.ph).catch(()=>{});save();render();toast('Видалено')},
+  if(e.ph&&!Object.values(S.food).some(a=>a.some(x=>x.ph===e.ph)))Store.delPhoto(e.ph).catch(()=>{});const sch=scoreFood();save();render();if(sch.length)scoreToast(sch);else toast('Видалено')},
  fedit:async id=>{const e=(S.food[foodDay]||[]).find(x=>x.id===id);if(!e)return;
   const r=await ask(e.n,`<label class="f" for="feV">${e.g?'Грами':'Калорії'}</label><input id="feV" inputmode="numeric" value="${e.g||e.k}"><label class="f" for="feM">Прийом їжі</label><select id="feM">${Object.entries(MEALS).map(([m,l])=>`<option value="${m}" ${m===e.m?'selected':''}>${l}</option>`).join('')}</select><p class="small muted" style="margin-top:8px">${e.k} ккал · ${e.p||0} г білка</p>`,[['Зберегти','hot'],['Скасувати','ghost']]);
   if(r!==0)return;const v=Math.round(+String($('#feV').value).replace(',','.'));if(!(v>0&&v<10000)){toast('Вкажи число');return}
-  if(e.g){const kk=e.k/e.g,pp=(e.p||0)/e.g;e.g=v;e.k=Math.round(v*kk);e.p=Math.round(v*pp)}else e.k=v;e.m=$('#feM').value;save();render()},
- fapply:v=>{S.settings.kcalOwn=+v;save();render();toast('Норму оновлено')},
+  if(e.g){const kk=e.k/e.g,pp=(e.p||0)/e.g;e.g=v;e.k=Math.round(v*kk);e.p=Math.round(v*pp)}else e.k=v;e.m=$('#feM').value;const sch=scoreFood();save();render();scoreToast(sch)},
+ fapply:v=>{S.settings.kcalOwn=+v;scoreFood();save();render();toast('Норму оновлено')},
  gkset:()=>openKey(),
  gkdel:async()=>{const r=await ask('Відключити Gemini?','<p class="small">Ключ буде видалено з телефону. Записи їжі лишаться.</p>',[['Відключити','hot'],['Скасувати','ghost']]);if(r===0){ls(GK,null);ls(GM,null);ls(GL,null);render()}},
  gksave:async()=>{const key=($('#gkIn')?.value||'').trim().replace(/\s+/g,''),msg=$('#gkMsg');if(!key){msg.textContent='Встав ключ.';return}msg.textContent='Перевіряю…';
@@ -1293,12 +1305,12 @@ document.addEventListener('submit',e=>{if(e.target.id!=='nF')return;e.preventDef
  if(!(age>=14&&age<=90)){toast('Вкажи вік');return}if(!(h>=120&&h<=230)){toast('Вкажи зріст у см');return}if(!(kg>30&&kg<300)){toast('Вкажи вагу в кг');return}
  Object.assign(S.settings,{sex:$('#nSex').value,age,height:h,act:+$('#nAct').value,pace:+$('#nPace').value,kcalOwn:own>=1000&&own<=5000?own:null,buf:+($('#nBuf')?.value??5)});
  const lk=latestKg(S);if(lk==null||Math.abs(lk-kg)>=.05){const k=dkey(),ex=S.body.find(b=>b.date===k);if(ex)ex.kg=kg;else S.body.push({date:k,kg});if(S.settings.startKg==null)S.settings.startKg=kg}
- save();render();toast('Норму збережено')});
+ scoreFood();save();render();toast('Норму збережено')});
 
 /* ============ boot ============ */
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!R&&!FC)location.reload()})}}catch{}
 try{navigator.storage?.persist?.()}catch{}
-(async()=>{await detect();try{const d=await Store.load();if(d&&d.v)S={...fresh(),...d,settings:{...fresh().settings,...d.settings}}}catch{toast('Не вдалося завантажити дані')}render()})();
+(async()=>{await detect();let sch=[];try{const d=await Store.load();if(d&&d.v)S={...fresh(),...d,settings:{...fresh().settings,...d.settings}};if(S.settings.onboarded){sch=scoreFood();if(sch.length)save()}}catch{toast('Не вдалося завантажити дані')}render();scoreToast(sch)})();
 }
 </script>
 </body>
