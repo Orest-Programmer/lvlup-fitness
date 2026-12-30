@@ -4,19 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LVL UP тренування</title>
-<meta name="claude:search" content="Домашній трекер тренувань у стилі гри: три тренування на тиждень, силові вправи з власною вагою і турніком та кардіо-інтервали на 30–40 хвилин. Є рівні та досвід (XP), етапи складності з тестом для переходу, таймер тренування з фото-демонстраціями вправ, журнал ваги тіла, графіки прогресу та фото прогресу з порівнянням до і після.">
+<meta name="claude:search" content="Домашній трекер тренувань у стилі гри з акцентом на схуднення: три тренування на тиждень, кардіо-дні, кроки і ціль ваги; силові вправи з власною вагою і турніком та кардіо-інтервали на 30–40 хвилин. Є рівні та досвід (XP), етапи складності з тестом для переходу, таймер тренування з фото-демонстраціями вправ, журнал ваги тіла, графіки прогресу та фото прогресу з порівнянням до і після.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="LVL UP">
-<meta name="theme-color" content="#ff5a36">
+<meta name="theme-color" content="#0f1013">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff4ec,#1a1320);--card:light-dark(#ffffff,#271d2e);--ink:light-dark(#22152b,#fbefe6);--mute:light-dark(#6d5d73,#bba9bf);--line:light-dark(#f0ddd0,#3a2d42);--hot:#ff5a36;--vio:#5b3cc4;--lime:#c8f53c;--ok:light-dark(#1f8a4c,#6fdc97);--bad:light-dark(#c62828,#ff8a80)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme]{color-scheme:dark;--bg:#0f1013;--card:#1a1c21;--card2:#23262d;--ink:#f3f4f6;--mute:#9ba1ad;--line:#2c3038;--hot:#ff4d2e;--vio:#343944;--lime:#ffd23f;--ok:#5fe08f;--bad:#ff7b6b}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -27,10 +26,10 @@ p{margin:0 0 8px}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{font-size:16px;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
-input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 button{cursor:pointer;border:0;background:none;min-height:44px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:14px;background:var(--vio);color:#fff;font-weight:800;text-decoration:none;min-height:48px}
-.btn.hot{background:var(--hot)}.btn.lime{background:var(--lime);color:#22152b}.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.hot{background:var(--hot)}.btn.lime{background:var(--lime);color:#0f1013}.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
 .btn.wide{width:100%}.btn.sm{min-height:40px;padding:8px 12px;font-size:14px}
 .btn[disabled]{opacity:.45;cursor:default}
 .muted{color:var(--mute)}.small{font-size:14px}
@@ -47,13 +46,13 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 .demo-banner button{color:#fff;text-decoration:underline;min-height:32px}
 
 /* hero */
-.hero{background:var(--hot);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 26px;border-radius:0 0 28px 28px}
+.hero{background:linear-gradient(160deg,#ff5a2e 0%,#e0261a 100%);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 26px;border-radius:0 0 28px 28px}
 .hero .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
-.lv{width:92px;height:104px;background:#22152b;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-content:center;text-align:center;color:var(--lime)}
+.lv{width:92px;height:104px;background:#0f1013;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-content:center;text-align:center;color:var(--lime)}
 .lv .lvnum{font-size:38px}.lv small{font-size:11px;color:#fff;font-weight:700}
 .hero h1{font-size:clamp(24px,6vw,34px)}
 .hero p{margin:4px 0}
-.xpbar{height:14px;background:rgba(34,21,43,.35);border-radius:99px;overflow:hidden;margin-top:8px}
+.xpbar{height:14px;background:rgba(0,0,0,.3);border-radius:99px;overflow:hidden;margin-top:8px}
 .xpbar i{display:block;height:100%;background:var(--lime);border-radius:99px;transition:width .8s}
 .xpt{font-size:13px;font-weight:700}
 
@@ -63,10 +62,22 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 .day b{display:block;font-size:12px}.day i{font-style:normal;font-size:15px;font-weight:800;color:var(--ink)}
 .day.plan{border-color:var(--hot)}
 .day.did{background:var(--hot);color:#fff;border-color:var(--hot)}.day.did i{color:#fff}
-.day.now{outline:2px dashed var(--vio);outline-offset:1px}
+.day.now b{color:var(--hot)}
+button.day{width:100%;min-height:58px;cursor:pointer;font:inherit}
+.day.sel{outline:3px solid var(--lime);outline-offset:1px}
+.day.miss{border-color:var(--mute);border-style:dashed}
+.day u{display:block;text-decoration:none;font-size:11px;font-weight:800;color:var(--lime);min-height:14px}
+.day.did u{color:#fff}
+.weekhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.weekhead button{width:44px;height:44px;border-radius:12px;background:var(--card2);color:var(--ink);font-size:20px;font-weight:800}
+.meter{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}.meter i{display:block;height:100%;background:var(--hot);border-radius:99px}
+.meter.y i{background:var(--lime)}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--lime);color:#0f1013;font-weight:800;font-size:12px}
+.inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.big2{font:800 30px/1.1 Unbounded,sans-serif}
 
 /* gate */
-.gate{background:var(--vio);color:#fff}
+.gate{background:var(--card2);border:2px solid var(--lime)}
 .gate .meter{height:10px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin:8px 0}
 .gate .meter i{display:block;height:100%;background:var(--lime)}
 
@@ -95,32 +106,32 @@ nav.tabs button.on{color:var(--hot)}
 /* overlays */
 .ov{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom))}
 .ov[hidden],.modal[hidden]{display:none}
-#run{background:#22152b;color:#fbefe6}
-#run .card{background:#2f2238}
+#run{background:#0f1013;color:#f3f4f6}
+#run .card{background:#1c1f25}
 .runtop{display:flex;align-items:center;gap:10px}
-.runtop .bar{flex:1;height:8px;background:#3d2e47;border-radius:99px;overflow:hidden}
+.runtop .bar{flex:1;height:8px;background:#2a2d35;border-radius:99px;overflow:hidden}
 .runtop .bar i{display:block;height:100%;background:var(--hot)}
 .phase{display:inline-block;margin:14px 0 6px;padding:4px 12px;border-radius:99px;background:var(--hot);color:#fff;font-weight:800;font-size:13px}
-.phase.rest{background:#3d2e47}.phase.cardio{background:var(--lime);color:#22152b}
+.phase.rest{background:#2a2d35}.phase.cardio{background:var(--lime);color:#0f1013}
 #run h2{font-size:clamp(22px,6vw,30px);margin:6px 0 10px}
 .timer{display:grid;place-items:center;margin:10px auto;position:relative;width:min(62vw,240px);aspect-ratio:1}
 .timer svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .timer b{font:800 clamp(44px,14vw,64px)/1 Unbounded,sans-serif}
 .reps{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:10px;align-items:center;margin:10px 0}
-.reps button{height:64px;border-radius:18px;background:#3d2e47;color:#fff;font-size:30px;font-weight:800}
-.reps input{text-align:center;font:800 40px Unbounded,sans-serif;background:#2f2238;border-color:#3d2e47;color:#fff;height:64px}
+.reps button{height:64px;border-radius:18px;background:#2a2d35;color:#fff;font-size:30px;font-weight:800}
+.reps input{text-align:center;font:800 40px Unbounded,sans-serif;background:#1c1f25;border-color:#2a2d35;color:#fff;height:64px}
 .cues{margin:8px 0 0;padding-left:20px}.cues li{margin:4px 0}
-.next{color:#bba9bf;font-size:14px;margin-top:12px}
+.next{color:#9ba1ad;font-size:14px;margin-top:12px}
 .runbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.runbtns .btn{background:#3d2e47}
-.hint{background:var(--lime);color:#22152b;border-radius:14px;padding:10px 12px;font-weight:700;font-size:14px;margin:8px 0}
+.runbtns .btn{background:#2a2d35}
+.hint{background:var(--lime);color:#0f1013;border-radius:14px;padding:10px 12px;font-weight:700;font-size:14px;margin:8px 0}
 .kgrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
-.kgrow input{background:#2f2238;border-color:#3d2e47;color:#fff}
+.kgrow input{background:#1c1f25;border-color:#2a2d35;color:#fff}
 
-.modal{position:fixed;inset:0;z-index:40;background:rgba(20,10,25,.6);display:grid;place-items:end center;padding:16px}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);display:grid;place-items:end center;padding:16px}
 .modal .box{background:var(--card);color:var(--ink);border-radius:24px;padding:20px;width:min(520px,100%);max-height:88vh;overflow:auto;margin-bottom:env(safe-area-inset-bottom)}
 .modal .box .acts{display:grid;gap:8px;margin-top:14px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#22152b;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;z-index:60;max-width:90vw}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#0f1013;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;z-index:60;max-width:90vw}
 
 .levelup{text-align:center;padding:20px 0}
 .levelup .lv{margin:0 auto 12px;width:120px;height:136px}
@@ -137,7 +148,7 @@ nav.tabs button.on{color:var(--hot)}
 .bars .b{display:grid;grid-template-columns:62px minmax(0,1fr) 28px;gap:8px;align-items:center;font-size:13px}
 .bars .b span{height:16px;border-radius:6px;background:var(--line);overflow:hidden}
 .bars .b span i{display:block;height:100%;background:var(--hot)}
-.bars .b span i.full{background:var(--vio)}
+.bars .b span i.full{background:var(--lime)}
 .list{display:grid;gap:0}
 .list .it{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .list .it:last-child{border:0}
@@ -208,9 +219,9 @@ const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q
    moderate activity, strength 2+ days), RPE-based autoregulation. */
 const STAGES=[
  {n:'Новачок',rounds:2,rest:75,exRest:30,cw:30,cr:30,cn:8,cardio:['march','box'],d:'2 кола, кардіо без стрибків 30/30 × 8'},
- {n:'Боєць',rounds:3,rest:75,exRest:30,cw:30,cr:30,cn:10,cardio:['jacks','box'],d:'3 кола, кардіо 30/30 × 10'},
- {n:'Атлет',rounds:3,rest:60,exRest:25,cw:40,cr:20,cn:10,cardio:['skip','climber'],d:'3 кола, важчі варіанти, кардіо 40/20 × 10'},
- {n:'Легенда',rounds:4,rest:60,exRest:25,cw:40,cr:20,cn:12,cardio:['jumpsq','burpee'],d:'4 кола, кардіо 40/20 × 12'}];
+ {n:'Боєць',rounds:3,rest:60,exRest:25,cw:30,cr:30,cn:10,cardio:['jacks','box'],d:'3 кола, кардіо 30/30 × 10'},
+ {n:'Атлет',rounds:3,rest:60,exRest:20,cw:40,cr:20,cn:10,cardio:['skip','climber'],d:'3 кола, важчі варіанти, кардіо 40/20 × 10'},
+ {n:'Легенда',rounds:4,rest:45,exRest:20,cw:40,cr:20,cn:12,cardio:['jumpsq','burpee'],d:'4 кола, кардіо 40/20 × 12'}];
 
 const EX={
  squat:{p:'Присід',cue:['Стопи на ширині плечей, носки трохи назовні','Таз назад і вниз, спина рівна, груди вгору','Коліна йдуть за носками, п’яти на підлозі'],st:[
@@ -261,8 +272,11 @@ const CARDIO={
  skip:{n:'Швидкий біг на місці',img:'Fast_Skipping',en:'high knees running in place',cue:['Короткі швидкі кроки','Корпус рівно']},
  climber:{n:'Альпініст',img:'Mountain_Climbers',en:'mountain climbers form',cue:['Плечі над долонями','Таз не задирай']},
  jumpsq:{n:'Присід зі стрибком',img:'Freehand_Jump_Squat',en:'jump squat form',cue:['М’яке приземлення в присід','Коліна за носками']},
- burpee:{n:'Берпі',en:'burpee proper form',cue:['Можна без віджимання','Тримай рівний темп']}
+ burpee:{n:'Берпі',en:'burpee proper form',cue:['Можна без віджимання','Тримай рівний темп']},
+ stepup:{n:'Кроки на сходинку в темпі',img:'Step-up_with_Knee_Raise',en:'step ups cardio workout',cue:['Міняй ногу кожні 30 с','Спина рівна, ставь усю стопу']}
 };
+const LISS=[['march','box','stepup','march'],['march','box','stepup','box'],['skip','box','stepup','march'],['skip','box','stepup','jacks']];
+const KIND={home:'домашнє кардіо',walk:'прогулянка',bike:'велосипед',other:'активність'};
 const WARM=[{n:'Кола руками',img:'Arm_Circles'},{n:'Кола стегном, по 20 с кожна нога',img:'Standing_Hip_Circles'},{n:'Марш на місці',en:'march in place warm up'},{n:'Повільні присідання',img:'Bodyweight_Squat'},{n:'«Найкраща розтяжка у світі»',img:'Worlds_Greatest_Stretch',en:'worlds greatest stretch'},{n:'Динамічна розтяжка грудей',img:'Dynamic_Chest_Stretch'}];
 const COOL=[{n:'Поза дитини',img:'Childs_Pose'},{n:'Кішка-корова',img:'Cat_Stretch'},{n:'Згиначі стегна, по 20 с',img:'Kneeling_Hip_Flexor'},{n:'Задня поверхня стегна, по 20 с',img:'Seated_Floor_Hamstring_Stretch'},{n:'Коліна до грудей',img:'Hug_Knees_To_Chest'},{n:'Спокійне дихання: вдих 4 с, видих 6 с'}];
 const PLAN={A:{n:'Присід, віджимання, турнік',ex:['squat','push','pull','core']},B:{n:'Таз, випади, трицепс, прес',ex:['hinge','lunge','dip','abs']}};
@@ -293,7 +307,12 @@ const ACH=[
  {id:'photo8',n:'Фотолітопис',d:'8 фото прогресу',t:s=>s.photos.length>=8},
  {id:'weigh10',n:'Під контролем',d:'10 записів ваги',t:s=>s.body.length>=10},
  {id:'early',n:'Ранкова пташка',d:'Тренування до 8:00',t:s=>s.workouts.some(w=>new Date(w.start).getHours()<8)},
- {id:'owl',n:'Нічна сова',d:'Тренування після 21:00',t:s=>s.workouts.some(w=>new Date(w.start).getHours()>=21)}];
+ {id:'owl',n:'Нічна сова',d:'Тренування після 21:00',t:s=>s.workouts.some(w=>new Date(w.start).getHours()>=21)},
+ {id:'cardio1',n:'Кардіо-день',d:'Кардіо у день відпочинку',t:s=>(s.cardio||[]).length>=1},
+ {id:'steps7',n:'Крокомір',d:'Норма кроків 7 днів поспіль',t:s=>stepBest(s)>=7},
+ {id:'act250',n:'Спалювач',d:'250+ активних хвилин за тиждень',t:s=>Object.values(activeWeeks(s)).some(m=>m>=250)},
+ {id:'kg5',n:'Мінус 5',d:'Скинути 5 кг від старту',t:s=>lostKg(s)>=5},
+ {id:'goal',n:'Ціль досягнута',d:'Вийти на цільову вагу',t:s=>!!s.settings.goalKg&&latestKg(s)!=null&&latestKg(s)<=s.settings.goalKg}];
 
 /* ============ storage ============ */
 let SERVER=false;
@@ -312,7 +331,7 @@ const Store={
 };
 async function detect(){try{const c=new AbortController();setTimeout(()=>c.abort(),1500);const r=await fetch('/api/ping',{signal:c.signal,cache:'no-store'});SERVER=r.ok&&(await r.json()).app==='lvlup'}catch{SERVER=false}}
 
-const fresh=()=>({v:1,created:dkey(),xp:0,stage:0,maxStage:0,workouts:[],body:[],photos:[],tests:[],ach:{},rec:{},lastKg:{},active:null,settings:{name:'',days:[0,2,4],sound:true,onboarded:false},demo:false});
+const fresh=()=>({v:1,created:dkey(),xp:0,stage:0,maxStage:0,workouts:[],body:[],photos:[],tests:[],ach:{},rec:{},lastKg:{},active:null,steps:{},cardio:[],settings:{name:'',days:[0,2,4],sound:true,onboarded:false,goalKg:null,startKg:null,stepGoal:8000,deload:true},demo:false});
 let S=fresh(),tab='home',saveT;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>Store.save(S).catch(()=>toast('Не вдалося зберегти. Сервер на ПК запущений?')),250)}
 
@@ -323,18 +342,38 @@ function streak(s){const m=weekCounts(s),keys=Object.keys(m).filter(k=>m[k]>=3).
  let cur=0;const d=monday(new Date());if((m[dkey(d)]||0)<3)d.setDate(d.getDate()-7);while((m[dkey(d)]||0)>=3){cur++;d.setDate(d.getDate()-7)}
  return{best,cur}}
 const nextType=()=>{const l=S.workouts.at(-1);return !l||l.type==='B'?'A':'B'};
+const addDays=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);return x};
+const fmtLong=k=>parseD(k).toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'});
+function schedule(n=70){const map={},today=dkey(),doneToday=S.workouts.some(w=>w.date===today);let t=nextType();
+ for(let i=0;i<n;i++){const d=addDays(new Date(),i),k=dkey(d),dow=(d.getDay()+6)%7;if(S.settings.days.includes(dow)&&!(i===0&&doneToday)){map[k]=t;t=t==='A'?'B':'A'}}return map}
+const progWeek=d=>{const f=S.workouts[0];if(!f)return 1;return Math.round((monday(d)-monday(parseD(f.date)))/(7*864e5))+1};
+const isDeload=d=>!!S.settings.deload&&S.workouts.length>0&&progWeek(d)%6===0;
+const sortedBody=s=>[...s.body].sort((a,b)=>a.date<b.date?-1:1);
+const latestKg=s=>sortedBody(s).at(-1)?.kg??null;
+const startKg=s=>s.settings.startKg??sortedBody(s)[0]?.kg??null;
+const lostKg=s=>{const a=startKg(s),b=latestKg(s);return a!=null&&b!=null?a-b:0};
+function wstats(){const b=sortedBody(S);if(!b.length)return null;const t=dkey(),d7=dkey(addDays(new Date(),-7)),d14=dkey(addDays(new Date(),-14));
+ const avg=(lo,hi)=>{const xs=b.filter(x=>x.date>lo&&x.date<=hi).map(x=>x.kg);return xs.length?xs.reduce((a,c)=>a+c,0)/xs.length:null};
+ const cur=avg(d7,t)??b.at(-1).kg,prev=avg(d14,d7);return{start:startKg(S),cur,last:b.at(-1).kg,rate:prev==null?null:cur-prev,goal:S.settings.goalKg}}
+const activeWeeks=s=>{const m={};s.workouts.forEach(w=>{const k=weekKey(parseD(w.date));m[k]=(m[k]||0)+w.min});(s.cardio||[]).forEach(c=>{const k=weekKey(parseD(c.date));m[k]=(m[k]||0)+c.min});return m};
+function stepBest(s){const g=s.settings.stepGoal||8000,ks=Object.keys(s.steps||{}).filter(k=>s.steps[k]>=g).sort();let best=0,run=0,prev=null;
+ for(const k of ks){const d=parseD(k);run=prev&&Math.round((d-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=d}return best}
+function cardioXp(k){return Math.min(40,(S.cardio||[]).filter(c=>c.date===k).reduce((a,c)=>a+c.min,0))}
+function addCardio(k,min,kind){const before=cardioXp(k);S.cardio.push({id:uid(),date:k,min,kind});const xp=cardioXp(k)-before;S.xp+=xp;return xp}
 const variant=(id,stage)=>EX[id].st[Math.max(0,Math.min(3,stage))];
 const stageWorkouts=st=>S.workouts.filter(w=>w.tier===st).length;
 function gate(){const s=S.maxStage;if(s>=3)return null;const done=stageWorkouts(s),last=S.workouts.filter(w=>w.tier===s&&w.rpe).slice(-3);
  const avg=last.length?last.reduce((a,w)=>a+w.rpe,0)/last.length:null;return{s,done,ready:done>=GATE_WORKOUTS,avg,hard:avg!==null&&avg>8.5}}
-function buildSteps(type,stage){const T=STAGES[stage],P=PLAN[type],st=[];
+function buildSteps(type,stage,deload){const st=[];
+ if(type==='C'){WARM.slice(0,3).forEach(w=>st.push({k:'warm',n:w.n,img:w.img,en:w.en,sec:40}));LISS[stage].forEach((c,i)=>st.push({k:'cw',c,i:i+1,N:4,sec:300,liss:1}));COOL.slice(0,3).forEach(w=>st.push({k:'cool',n:w.n,img:w.img,sec:40}));return st}
+ const T0=STAGES[stage],T=deload?{...T0,rounds:Math.max(1,T0.rounds-1),cn:Math.round(T0.cn*.7)}:T0,P=PLAN[type];
  WARM.forEach(w=>st.push({k:'warm',n:w.n,img:w.img,en:w.en,sec:40}));
  for(let r=1;r<=T.rounds;r++)P.ex.forEach((id,i)=>{const v=variant(id,stage);st.push({k:'ex',id,r,R:T.rounds,sec:v.sec?(v.side?v.sec*2:v.sec):0});
   const last=i===P.ex.length-1;if(!(last&&r===T.rounds))st.push({k:'rest',n:last?'Відпочинок між колами':'Відпочинок, попий води',sec:last?T.rest:T.exRest})});
  st.push({k:'rest',n:'Перехід до кардіо',sec:60});
  for(let i=0;i<T.cn;i++){const c=T.cardio[i%T.cardio.length];st.push({k:'cw',c,i:i+1,N:T.cn,sec:T.cw});if(i<T.cn-1)st.push({k:'cr',n:'Легкий крок на місці',sec:T.cr})}
  COOL.forEach(w=>st.push({k:'cool',n:w.n,img:w.img,sec:40}));return st}
-const estMin=(type,stage)=>Math.round(buildSteps(type,stage).reduce((a,s)=>a+(s.sec||(variant(s.id,stage).side?70:45)),0)/60);
+const estMin=(type,stage,dl)=>Math.round(buildSteps(type,stage,dl).reduce((a,s)=>a+(s.sec||(variant(s.id,stage).side?70:45)),0)/60);
 
 /* ============ UI bits ============ */
 function demo(img,alt,big){if(!img)return `<div class="demo none">${esc(alt||'Без фото: дивись відео')}</div>`;
@@ -348,37 +387,68 @@ let actx;function beep(f=880,d=.12){if(!S.settings.sound)return;try{actx??=new (
 let wl;async function wake(on){try{if(on&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen');else{wl?.release();wl=null}}catch{}}
 
 /* ============ views ============ */
+let selDay=dkey(),weekOff=0;
+function goalHtml(){const w=wstats(),g=S.settings.goalKg;
+ if(!w)return `<div class="card"><h2>Ціль: схуднути</h2><p class="small muted">Запиши поточну вагу, і я порахую темп і дату досягнення цілі.</p><form id="bodyF" class="inline"><input id="kg" inputmode="decimal" placeholder="Вага зараз, кг" aria-label="Вага, кг"><button class="btn hot">Записати</button></form></div>`;
+ if(!g)return `<div class="card"><h2>Постав ціль</h2><p class="small muted">Скільки хочеш важити? Наприклад, мінус 10 кг від поточної ваги.</p><form id="goalF" class="inline"><input id="goalIn" inputmode="decimal" value="${Math.round(w.last-10)}" aria-label="Цільова вага, кг"><button class="btn hot">Зберегти</button></form></div>`;
+ const total=Math.max(.1,w.start-g),lost=w.start-w.cur,left=Math.max(0,w.cur-g),pct=Math.max(0,Math.min(100,lost/total*100));
+ const lo=(w.cur*.005).toFixed(1),hi=(w.cur*.01).toFixed(1);let msg;
+ if(left<=0)msg='Ціль досягнута! Можна поставити нову або перейти на підтримку ваги.';
+ else if(w.rate==null)msg=`Зважуйся 1–2 рази на тиждень зранку. Через 2 тижні покажу темп. Здоровий темп для тебе: ${lo}–${hi} кг на тиждень.`;
+ else if(w.rate<-w.cur*.012)msg=`Худнеш дуже швидко (${w.rate.toFixed(1)} кг за тиждень). Безпечно ${lo}–${hi} кг, інакше разом із жиром ідуть мʼязи. Трохи збільш калорії.`;
+ else if(w.rate<=-w.cur*.0025){const wk=Math.ceil(left/-w.rate);msg=`Чудовий темп: ${w.rate.toFixed(1)} кг за тиждень. До цілі приблизно ${wk} тиж., це ${addDays(new Date(),wk*7).toLocaleDateString('uk-UA',{month:'long',year:'numeric'})}.`}
+ else msg=`Вага майже стоїть (${w.rate>0?'+':''}${w.rate.toFixed(1)} кг за тиждень). Перевір дефіцит калорій і кроки: саме вони дають основний результат.`;
+ return `<div class="card"><div class="weekhead"><h2 style="margin:0">Ціль ${g} кг</h2><span class="tag">−${Math.max(0,lost).toFixed(1)} кг</span></div>
+  <div class="meter"><i style="width:${pct}%"></i></div>
+  <div class="grid3"><div class="stat"><b>${w.cur.toFixed(1)}</b><span>кг, середнє 7 днів</span></div><div class="stat"><b>${left.toFixed(1)}</b><span>кг до цілі</span></div><div class="stat"><b>${w.rate==null?'—':(w.rate>0?'+':'')+w.rate.toFixed(1)}</b><span>кг за тиждень</span></div></div>
+  <p class="small" style="margin-top:10px">${esc(msg)}</p>
+  <form id="bodyF" class="inline" style="margin-top:6px"><input id="kg" inputmode="decimal" placeholder="Вага сьогодні, кг" aria-label="Вага, кг"><button class="btn">Записати</button></form></div>`}
+function vDay(k){const today=dkey(),sched=schedule(),ws=S.workouts.filter(w=>w.date===k),cs=(S.cardio||[]).filter(c=>c.date===k);
+ const dow=(parseD(k).getDay()+6)%7,planned=S.settings.days.includes(dow),t=sched[k],first=Object.keys(sched).sort()[0]===k,dl=isDeload(parseD(k));
+ let h=`<p class="muted small">${k===today?'Сьогодні, ':''}${esc(fmtLong(k))}${dl?' · <span class="tag">розвантажувальний тиждень</span>':''}</p>`;
+ ws.forEach(w=>{h+=`<h2>Зроблено: тренування ${w.type}</h2><p class="small muted">${w.min} хв · етап ${w.tier+1} · +${w.xp} XP${w.rpe?` · RPE ${w.rpe}`:''}</p>`});
+ if(cs.length)h+=`<p class="small"><b>Кардіо:</b> ${cs.map(c=>`${c.min} хв, ${esc(KIND[c.kind]||'')}`).join('; ')}</p>`;
+ if(t&&!ws.length){const P=PLAN[t];
+  h+=`<h2>Тренування ${t}: ${P.n}</h2><div class="row small muted"><span>≈ ${estMin(t,S.stage,dl)} хв</span><span>·</span><span>${dl?'легший тиждень: на 1 коло менше, коротше кардіо':esc(STAGES[S.stage].d)}</span></div>
+  <div class="exl">${P.ex.map(id=>{const v=variant(id,S.stage);return `<button class="exi" data-a="exinfo" data-v="${id}">${thumb(v.img,v.n)}<div><b>${esc(v.n)}</b><span>${repTxt(v)}</span></div></button>`}).join('')}
+  ${STAGES[S.stage].cardio.map(c=>`<button class="exi" data-a="cinfo" data-v="${c}">${thumb(CARDIO[c].img,'кардіо')}<div><b>${esc(CARDIO[c].n)}</b><span>кардіо-інтервали в кінці</span></div></button>`).join('')}</div>
+  ${k===today||first?`<button class="btn hot wide" data-a="start">${S.active?'Почати заново':k===today?'Почати тренування':'Почати зараз'}</button>`:'<p class="small muted">Порядок A/B зберігається: якщо пропустиш день, план просто зсунеться.</p>'}`}
+ else if(!ws.length&&k<today&&planned&&k>=S.created)h+=`<h2>Пропущено</h2><p class="small muted">Нічого страшного. Наступне тренування чекає за планом.</p>`;
+ else if(!ws.length&&!t&&k>=today)h+=`<h2>День відновлення</h2><p class="small muted">Для схуднення: 25–40 хв легкого кардіо в розмовному темпі або швидка прогулянка. Це додає витрату калорій і не заважає відновленню мʼязів.</p>`;
+ if(k<=today){const st=(S.steps||{})[k]||0,g=S.settings.stepGoal||8000;
+  h+=`<div class="grid2" style="margin-top:10px">${k===today?`<button class="btn ${t&&!ws.length?'':'hot'}" data-a="cardio">Кардіо вдома ≈ ${estMin('C',S.stage)} хв</button>`:''}<button class="btn" data-a="walk">Записати прогулянку</button></div>
+  <form id="stepsF" style="margin-top:12px"><label class="f" for="stepsIn">Кроки за день · ціль ${g.toLocaleString('uk-UA')}</label><div class="inline"><input id="stepsIn" inputmode="numeric" value="${st||''}" placeholder="Подивись в «Здоровʼя» на iPhone"><button class="btn">Зберегти</button></div></form>
+  <div class="meter y"><i style="width:${Math.min(100,st/g*100)}%"></i></div>`}
+ return h}
 function vHome(){
- const li=lvl(S.xp),st=STAGES[S.stage],nt=nextType(),P=PLAN[nt];
- const today=(new Date().getDay()+6)%7,wk=weekKey(new Date()),wc=weekCounts(S)[wk]||0,sk=streak(S),g=gate();
- const strip=DOW.map((d,i)=>{const dt=new Date();dt.setDate(dt.getDate()-today+i);const k=dkey(dt);
-  return `<div class="day ${S.workouts.some(w=>w.date===k)?'did':''} ${S.settings.days.includes(i)?'plan':''} ${i===today?'now':''}"><b>${d}</b><i>${dt.getDate()}</i></div>`}).join('');
- const planToday=S.settings.days.includes(today),doneToday=S.workouts.some(w=>w.date===dkey());
+ const li=lvl(S.xp),st=STAGES[S.stage],sk=streak(S),g=gate(),today=dkey(),sched=schedule();
+ const m0=addDays(monday(new Date()),weekOff*7),wk=dkey(m0),wc=weekCounts(S)[wk]||0,act=activeWeeks(S)[wk]||0;
+ const strip=DOW.map((d,i)=>{const dt=addDays(m0,i),k=dkey(dt),did=S.workouts.find(w=>w.date===k),dow=i,planned=S.settings.days.includes(dow);
+  const miss=!did&&k<today&&planned&&k>=S.created;
+  return `<button class="day ${did?'did':''} ${sched[k]?'plan':''} ${miss?'miss':''} ${k===today?'now':''} ${k===selDay?'sel':''}" data-a="day" data-v="${k}" aria-label="${esc(fmtLong(k))}"><b>${d}</b><i>${dt.getDate()}</i><u>${did?did.type:sched[k]||((S.cardio||[]).some(c=>c.date===k)?'К':'')}</u></button>`}).join('');
  const lastR=S.workouts.slice(-2);const tooHard=lastR.length===2&&lastR.every(w=>w.rpe>=9)&&S.stage>0;
  const recent=Object.entries(S.ach).sort((a,b)=>a[1]<b[1]?1:-1).slice(0,3).map(([id])=>ACH.find(a=>a.id===id)).filter(Boolean);
+ const range=`${addDays(m0,0).toLocaleDateString('uk-UA',{day:'numeric',month:'short'})} – ${addDays(m0,6).toLocaleDateString('uk-UA',{day:'numeric',month:'short'})}`;
  return `<section class="hero"><div class="wrap in">
   <div class="lv"><span class="lvnum">${li.L}</span><small>рівень</small></div>
   <div><h1>${esc(S.settings.name||'Атлет')}</h1><p>Етап ${S.stage+1} · <b>${st.n}</b></p>
   <div class="xpbar"><i style="width:${Math.round(li.cur/li.need*100)}%"></i></div><p class="xpt">${li.cur} / ${li.need} XP до рівня ${li.L+1}</p></div></div></section>
  <div class="wrap">
-  ${S.active?`<div class="card"><h2>Тренування на паузі</h2><p class="muted">Ти зупинився на кроці ${S.active.i+1}.</p><button class="btn hot wide" data-a="resume">Продовжити</button></div>`:''}
+  ${S.active?`<div class="card"><h2>${S.active.type==='C'?'Кардіо':'Тренування'} на паузі</h2><p class="muted">Ти зупинився на кроці ${S.active.i+1}.</p><button class="btn hot wide" data-a="resume">Продовжити</button></div>`:''}
   ${tooHard?`<div class="card"><h3>Останні тренування були на межі</h3><p class="muted small">Два рази поспіль RPE 9–10. Це сигнал перевантаження. Можна тимчасово повернутися на легший етап, рівень і XP не згорять.</p><button class="btn ghost sm" data-a="stage" data-v="${S.stage-1}">Перейти на етап ${S.stage}</button></div>`:''}
   <div class="card">
-   <p class="muted small">${doneToday?'Сьогодні вже є тренування. Відпочинок теж частина прогресу.':planToday?'Сьогодні день тренування':'Сьогодні за планом відпочинок, але можна й потренуватись'}</p>
-   <h2>Тренування ${nt}: ${P.n}</h2>
-   <div class="row small muted"><span>≈ ${estMin(nt,S.stage)} хв</span><span>·</span><span>${st.d}</span></div>
-   <div class="exl">${P.ex.map(id=>{const v=variant(id,S.stage);return `<button class="exi" data-a="exinfo" data-v="${id}">${thumb(v.img,v.n)}<div><b>${esc(v.n)}</b><span>${repTxt(v)}${v.kg&&S.lastKg[id]?` · ${S.lastKg[id]} кг`:''}</span></div></button>`}).join('')}</div>
-   <button class="btn hot wide" data-a="start">${S.active?'Почати заново':'Почати тренування'}</button>
-  </div>
-  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Цей тиждень</h2><b>${wc} / 3</b></div>
+   <div class="weekhead"><button data-a="wk" data-v="-1" aria-label="Попередній тиждень">‹</button><div style="text-align:center"><b>${weekOff===0?'Цей тиждень':weekOff===1?'Наступний тиждень':weekOff===-1?'Минулий тиждень':range}</b><br><span class="small muted">${range}</span></div><button data-a="wk" data-v="1" aria-label="Наступний тиждень">›</button></div>
    <div class="week">${strip}</div>
-   <div class="grid3"><div class="stat"><b>${S.workouts.length}</b><span>тренувань</span></div><div class="stat"><b>${sk.cur}</b><span>повних тижнів поспіль</span></div><div class="stat"><b>${S.workouts.reduce((a,w)=>a+w.min,0)}</b><span>хвилин</span></div></div>
+   <div class="grid2"><div class="stat"><b>${wc} / 3</b><span>силових тренувань</span></div><div class="stat"><b>${act}</b><span>активних хв · ціль 250</span></div></div>
+   <div style="margin-top:14px">${vDay(selDay)}</div>
   </div>
+  ${goalHtml()}
   ${g?`<div class="card gate"><h2>Тест на етап ${g.s+2}: «${STAGES[g.s+1].n}»</h2>
    <p class="small">${g.ready?'Тест відкрито. Пройди його, коли почуваєшся свіжим, не одразу після тренування.':`Спершу ${GATE_WORKOUTS} тренувань на етапі ${g.s+1}: зроблено ${Math.min(g.done,GATE_WORKOUTS)}.`}</p>
-   <div class="meter"><i style="width:${Math.min(100,g.done/GATE_WORKOUTS*100)}%"></i></div>
+   <div class="meter y"><i style="width:${Math.min(100,g.done/GATE_WORKOUTS*100)}%"></i></div>
    ${g.hard?'<p class="small">Останні тренування були дуже важкими. Краще ще тиждень закріпитися.</p>':''}
    <button class="btn lime" data-a="test" ${g.ready?'':'disabled'}>Пройти тест</button></div>`:''}
+  <div class="card"><div class="grid3"><div class="stat"><b>${S.workouts.length}</b><span>тренувань</span></div><div class="stat"><b>${sk.cur}</b><span>повних тижнів поспіль</span></div><div class="stat"><b>${stepBest(S)}</b><span>днів поспіль з нормою кроків</span></div></div></div>
   ${recent.length?`<div class="card"><h2>Останні досягнення</h2><div class="ach">${recent.map(a=>`<div class="on"><b>${esc(a.n)}</b><span>${esc(a.d)}</span></div>`).join('')}</div></div>`:''}
  </div>`}
 
@@ -391,23 +461,29 @@ function vProg(){
  <div class="card"><h2>Вага тіла</h2>
   <form id="bodyF" class="grid2"><div><label class="f" for="kg">Вага, кг</label><input id="kg" inputmode="decimal" placeholder="${lastB?.kg??'80'}"></div><div><label class="f" for="waist">Талія, см (необовʼязково)</label><input id="waist" inputmode="decimal" placeholder="${lastB?.waist??''}"></div>
   <button class="btn" style="grid-column:1/-1">Записати</button></form>
-  ${body.length?`<div class="grid3" style="margin-top:12px"><div class="stat"><b>${lastB.kg}</b><span>кг зараз</span></div><div class="stat"><b>${(lastB.kg-firstB.kg>0?'+':'')+(lastB.kg-firstB.kg).toFixed(1)}</b><span>кг від старту</span></div><div class="stat"><b>${lastB.waist??'—'}</b><span>см талія</span></div></div>
-  <svg class="chart" id="wchart" role="img" aria-label="Графік ваги"></svg>`:'<p class="muted small" style="margin-top:10px">Зважуйся зранку натще, 1–2 рази на тиждень. Записи дають +10 XP.</p>'}
+  ${body.length?`<div class="grid3" style="margin-top:12px"><div class="stat"><b>${lastB.kg}</b><span>кг зараз</span></div><div class="stat"><b>${(lastB.kg-(startKg(S)??firstB.kg)>0?'+':'')+(lastB.kg-(startKg(S)??firstB.kg)).toFixed(1)}</b><span>кг від старту</span></div><div class="stat"><b>${lastB.waist??'—'}</b><span>см талія</span></div></div>
+  <svg class="chart" id="wchart" role="img" aria-label="Графік ваги"></svg><p class="small muted">Лінія: вага. Жовта: середнє за 7 днів. Пунктир: ціль.</p>`:'<p class="muted small" style="margin-top:10px">Зважуйся зранку натще, 1–2 рази на тиждень. Записи дають +10 XP.</p>'}
  </div>
+ <div class="card"><h2>Активні хвилини по тижнях</h2><div class="bars">${weeks.map(k=>{const m=activeWeeks(S)[k]||0;return `<div class="b"><small>${fmtD(k)}</small><span><i class="${m>=250?'full':''}" style="width:${Math.min(100,m/250*100)}%"></i></span><b>${m}</b></div>`}).join('')}</div>
+  <p class="small muted" style="margin-top:8px">Силові, кардіо і прогулянки разом. Для схуднення ціль 250+ хв на тиждень (ACSM), мінімум для здоровʼя 150.</p></div>
+ <div class="card"><h2>Кроки, останні 14 днів</h2><div class="bars">${Array.from({length:14},(_,i)=>dkey(addDays(new Date(),i-13))).map(k=>{const n=(S.steps||{})[k]||0,g=S.settings.stepGoal||8000;return `<div class="b"><small>${fmtD(k)}</small><span><i class="${n>=g?'full':''}" style="width:${Math.min(100,n/g*100)}%"></i></span><b style="font-size:11px">${n?Math.round(n/100)/10+'k':''}</b></div>`}).join('')}</div></div>
  <div class="card"><h2>Тренування по тижнях</h2><div class="bars">${weeks.map(k=>{const c=wc[k]||0;return `<div class="b"><small>${fmtD(k)}</small><span><i class="${c>=3?'full':''}" style="width:${Math.min(100,c/3*100)}%"></i></span><b>${c}</b></div>`}).join('')}</div>
-  <p class="small muted" style="margin-top:8px">Фіолетовий: повний тиждень, 3 тренування.</p></div>
+  <p class="small muted" style="margin-top:8px">Жовтий: повний тиждень, 3 тренування.</p></div>
  <div class="card"><h2>Особисті рекорди</h2>${recs?`<div class="list">${recs}</div>`:'<p class="muted small">Зʼявляться після першого тренування.</p>'}</div>
  <div class="card"><h2>Історія</h2>${hist?`<div class="list">${hist}</div>`:'<p class="muted small">Ще порожньо.</p>'}</div></div>`}
 
-function drawWeight(){const svg=$('#wchart');if(!svg)return;const pts=[...S.body].sort((a,b)=>a.date<b.date?-1:1);if(pts.length<2){svg.innerHTML='';return}
- const W=svg.clientWidth||320,H=180,p=28,xs=pts.map(b=>parseD(b.date).getTime()),ys=pts.map(b=>b.kg);
- const x0=Math.min(...xs),x1=Math.max(...xs)||x0+1,y0=Math.min(...ys)-1,y1=Math.max(...ys)+1;
+function drawWeight(){const svg=$('#wchart');if(!svg)return;const pts=sortedBody(S);if(pts.length<2){svg.innerHTML='';return}
+ const goal=S.settings.goalKg,W=svg.clientWidth||320,H=180,p=28,xs=pts.map(b=>parseD(b.date).getTime()),ys=pts.map(b=>b.kg);
+ const avg=pts.map((b,i)=>{const lo=xs[i]-6*864e5,xx=pts.filter((_,j)=>xs[j]>=lo&&xs[j]<=xs[i]).map(z=>z.kg);return xx.reduce((a,c)=>a+c,0)/xx.length});
+ const all=goal?[...ys,goal]:ys,x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...all)-1,y1=Math.max(...all)+1;
  const X=t=>p+(W-2*p)*(t-x0)/((x1-x0)||1),Y=v=>H-p+(-(H-2*p))*(v-y0)/(y1-y0);
- const path=pts.map((b,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(b.kg).toFixed(1)).join(' ');
+ const line=a=>a.map((v,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
  svg.innerHTML=`<line x1="${p}" x2="${W-p}" y1="${H-p}" y2="${H-p}" stroke="var(--line)"/>
- <path d="${path}" fill="none" stroke="var(--hot)" stroke-width="3" stroke-linejoin="round"/>
- ${pts.map((b,i)=>`<circle cx="${X(xs[i])}" cy="${Y(b.kg)}" r="4" fill="var(--hot)"/>`).join('')}
+ ${goal?`<line x1="${p}" x2="${W-p}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="var(--ok)" stroke-dasharray="6 5" stroke-width="2"/><text x="${W-p}" y="${Y(goal)-6}" font-size="12" fill="var(--ok)" text-anchor="end">ціль ${goal}</text>`:''}
+ <path d="${line(ys)}" fill="none" stroke="var(--hot)" stroke-width="2" stroke-linejoin="round" opacity=".7"/>
+ <path d="${line(avg)}" fill="none" stroke="var(--lime)" stroke-width="3" stroke-linejoin="round"/>
+ ${pts.map((b,i)=>`<circle cx="${X(xs[i])}" cy="${Y(b.kg)}" r="3.5" fill="var(--hot)"/>`).join('')}
  <text x="${p}" y="${H-8}" font-size="12" fill="var(--mute)">${esc(fmtD(pts[0].date))}</text>
  <text x="${W-p}" y="${H-8}" font-size="12" fill="var(--mute)" text-anchor="end">${esc(fmtD(pts.at(-1).date))}</text>
  <text x="${X(xs[0])}" y="${Y(ys[0])-10}" font-size="12" fill="var(--ink)">${ys[0]}</text>
@@ -434,15 +510,20 @@ function vMore(){const li=lvl(S.xp);
  ${['A','B'].map(t=>`<div class="card"><h2>Тренування ${t}: ${PLAN[t].n}</h2><div class="exl">${PLAN[t].ex.map(id=>{const v=variant(id,S.stage);return `<button class="exi" data-a="exinfo" data-v="${id}">${thumb(v.img,v.n)}<div><b>${esc(v.n)}</b><span>${repTxt(v)}</span></div></button>`}).join('')}
   ${STAGES[S.stage].cardio.map(c=>`<button class="exi" data-a="cinfo" data-v="${c}">${thumb(CARDIO[c].img,'кардіо')}<div><b>${esc(CARDIO[c].n)}</b><span>кардіо-інтервали</span></div></button>`).join('')}</div></div>`).join('')}
  <div class="card"><h2>Як побудована програма</h2>
-  <p class="small">Тренування A і B чергуються, 3 рази на тиждень: розминка 4 хв, силове коло з 4 вправ, кардіо-інтервали 8–12 хв, заминка 4 хв.</p>
-  <p class="small">Основа: рекомендації ACSM для початківців (усе тіло 2–3 рази на тиждень, 8–12 повторів, 2–4 підходи, поступове збільшення навантаження) і ВООЗ 2020 (150+ хв помірної активності і силові 2+ дні на тиждень).</p>
+  <p class="small">Тренування A і B чергуються, 3 рази на тиждень: розминка 4 хв, силове коло з 4 вправ з короткими паузами, кардіо-інтервали 8–12 хв, заминка 4 хв.</p>
+  <p class="small"><b>Акцент на схуднення.</b> Жир іде через дефіцит калорій. Силові в дефіциті зберігають і навіть нарощують мʼязи, тому худнеш саме за рахунок жиру. Кардіо і кроки додають витрату. Тиждень виглядає так:</p>
+  <div class="bars" style="margin:8px 0 12px"><div class="b"><small>Силові</small><span><i style="width:100%"></i></span><b>3×</b></div><div class="b"><small>Кардіо</small><span><i style="width:66%"></i></span><b>2×</b></div><div class="b"><small>Кроки</small><span><i class="full" style="width:100%"></i></span><b>щодня</b></div></div>
+  <p class="small">Тобто 3 силові з кардіо, 2 кардіо-дні або прогулянки по 25–40 хв, щодня 8–10 тис. кроків. Разом 250+ активних хвилин на тиждень. Безпечний темп: 0,5–1% ваги на тиждень. Кожен 6-й тиждень розвантажувальний: на 1 коло менше, щоб тіло відновилось.</p>
+  <p class="small">Основа: рекомендації ACSM для початківців (усе тіло 2–3 рази на тиждень, 8–12 повторів, 2–4 підходи, поступове збільшення навантаження) і ВООЗ 2020 (150+ хв помірної активності і силові 2+ дні на тиждень). Для схуднення ACSM радить 250+ хв активності на тиждень разом з дефіцитом калорій.</p>
   <p class="small"><b>Прогресія з власною вагою:</b> спочатку додаєш повтори до верху діапазону, далі уповільнюєш темп (3 с вниз), а потім переходиш на важчий варіант вправи через тест етапу. Останні 2 повтори мають бути важкими, але технічними.</p><p class="small"><b>Турнік:</b> перед кожним тренуванням перевір, що він надійно сидить. Не стрибай на нього різко.</p>
   <p class="small muted">Це не медична порада. Якщо є проблеми з серцем, тиском, суглобами чи травми, порадься з лікарем. Різкий біль — зупинись.</p></div>
  <div class="card"><h2>Досягнення · ${Object.keys(S.ach).length}/${ACH.length}</h2><div class="ach">${ACH.map(a=>`<div class="${S.ach[a.id]?'on':''}"><b>${esc(a.n)}</b><span>${esc(a.d)}</span></div>`).join('')}</div></div>
  <div class="card"><h2>Налаштування</h2>
   <label class="f" for="nm">Імʼя</label><input id="nm" value="${esc(S.settings.name)}" maxlength="30">
   <label class="f">Дні тренувань</label><div class="days">${DOW.map((d,i)=>`<label><input type="checkbox" data-day="${i}" ${S.settings.days.includes(i)?'checked':''}>${d}</label>`).join('')}</div>
-  <label class="row" style="margin-top:12px"><input type="checkbox" id="snd" style="width:24px;min-height:24px" ${S.settings.sound?'checked':''}> Звук таймера</label>
+  <div class="grid2"><div><label class="f" for="goalSet">Цільова вага, кг</label><input id="goalSet" inputmode="decimal" value="${S.settings.goalKg??''}"></div><div><label class="f" for="stepSet">Ціль кроків</label><input id="stepSet" inputmode="numeric" value="${S.settings.stepGoal||8000}"></div></div>
+  <label class="row" style="margin-top:12px"><input type="checkbox" id="dlSet" style="width:24px;min-height:24px" ${S.settings.deload?'checked':''}> Розвантажувальний тиждень кожен 6-й</label>
+  <label class="row" style="margin-top:8px"><input type="checkbox" id="snd" style="width:24px;min-height:24px" ${S.settings.sound?'checked':''}> Звук таймера</label>
   <p class="small muted" style="margin-top:12px">Рівень ${li.L} · ${S.xp} XP усього · ${SERVER?'дані зберігаються на ПК':'дані зберігаються в цьому браузері'}</p>
   <div class="row"><button class="btn ghost sm" data-a="export">Резервна копія</button><button class="btn ghost sm" data-a="import">Імпорт</button><button class="btn ghost sm" data-a="reset">Скинути все</button></div>
  </div>
@@ -456,36 +537,40 @@ function render(){if(!S.settings.onboarded)return onboard();
  if(tab==='prog')drawWeight();if(tab==='photo')fillPhotos()}
 
 function onboard(){$('#tabs').hidden=true;$('#demoBar').innerHTML='';
- $('#view').innerHTML=`<section class="hero"><div class="wrap"><div class="lv" style="margin-bottom:14px"><span class="lvnum">1</span><small>рівень</small></div><h1>Тренування як гра</h1><p>3 рази на тиждень по 30–40 хвилин. Силові з власною вагою, турнік і кардіо вдома. Рівні, досягнення, фото прогресу.</p></div></section>
+ $('#view').innerHTML=`<section class="hero"><div class="wrap"><div class="lv" style="margin-bottom:14px"><span class="lvnum">1</span><small>рівень</small></div><h1>Тренування як гра</h1><p>Схуднення без втрати мʼязів: 3 силові з кардіо на тиждень по 30–40 хвилин, кардіо-дні і кроки. Рівні, досягнення, фото прогресу.</p></div></section>
  <div class="wrap"><form class="card" id="obF"><h2>Старт</h2>
   <label class="f" for="obN">Як тебе звати?</label><input id="obN" maxlength="30" placeholder="Імʼя">
   <label class="f">Дні тренувань</label><div class="days">${DOW.map((d,i)=>`<label><input type="checkbox" data-day="${i}" ${[0,2,4].includes(i)?'checked':''}>${d}</label>`).join('')}</div>
+  <div class="grid2"><div><label class="f" for="obKg">Вага зараз, кг</label><input id="obKg" inputmode="decimal" placeholder="напр. 92"></div><div><label class="f" for="obG">Ціль, кг</label><input id="obG" inputmode="decimal" placeholder="напр. 82"></div></div>
   <label class="f" for="obS">З чого почати</label><select id="obS"><option value="0">Етап 1: давно не тренувався</option><option value="1">Етап 2: тренуюсь іноді, 8+ віджимань від підлоги</option></select>
   <p class="small muted" style="margin-top:10px">Що треба: килимок, стійкий стілець і турнік у дверях. Усе з власною вагою, без гантелей.</p>
   <button class="btn hot wide" style="margin-top:8px">Поїхали</button></form>
   <div class="card"><p class="small">Хочеш спочатку подивитися, як усе виглядає з даними за кілька тижнів?</p><button class="btn ghost wide" data-a="demo">Показати з демо-даними</button></div></div>`;
  $('#obF').onsubmit=e=>{e.preventDefault();S.settings.name=$('#obN').value.trim();S.settings.days=[...document.querySelectorAll('[data-day]:checked')].map(x=>+x.dataset.day);
-  S.stage=S.maxStage=+$('#obS').value;S.settings.onboarded=true;save();render()}}
+  S.stage=S.maxStage=+$('#obS').value;const kg=+String($('#obKg').value).replace(',','.'),gk=+String($('#obG').value).replace(',','.');
+  if(kg>30&&kg<300){S.body.push({date:dkey(),kg});S.settings.startKg=kg;S.settings.goalKg=gk>30&&gk<kg?gk:Math.round(kg-10)}
+  S.settings.onboarded=true;save();render()}}
 
 /* ============ workout runner ============ */
 let R=null,tick=null;
-function startRun(){try{actx??=new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}
- S.active={type:nextType(),stage:S.stage,i:0,start:Date.now(),log:{},skip:0,easy:{}};openRun()}
-function openRun(){R={steps:buildSteps(S.active.type,S.active.stage)};$('#run').hidden=false;document.body.classList.add('lock');wake(true);enterStep()}
+function startRun(kind){try{actx??=new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}
+ const t=kind==='C'?'C':nextType();S.active={type:t,stage:S.stage,deload:t!=='C'&&isDeload(new Date()),i:0,start:Date.now(),log:{},skip:0,easy:{}};openRun()}
+function openRun(){R={steps:buildSteps(S.active.type,S.active.stage,S.active.deload)};$('#run').hidden=false;document.body.classList.add('lock');wake(true);enterStep()}
 function closeRun(){clearInterval(tick);$('#run').hidden=true;document.body.classList.remove('lock');wake(false);R=null}
 function enterStep(){clearInterval(tick);const a=S.active,st=R.steps[a.i];if(!st)return finish();
  R.paused=false;R.lastS=null;if(st.sec){R.end=Date.now()+st.sec*1000;tick=setInterval(onTick,200)}drawRun();save()}
 function onTick(){if(R.paused)return;const left=R.end-Date.now(),s=Math.ceil(left/1000),st=R.steps[S.active.i];
  if(s!==R.lastS){R.lastS=s;if(s<=3&&s>0)beep(660,.08);if(st.k==='ex'&&variant(st.id,S.active.stage).side&&s===Math.round(st.sec/2)){beep(520,.2);toast('Зміни сторону')}updTimer(left,st.sec)}
  if(left<=0){beep(990,.3);done(false)}}
-function updTimer(left,total){const b=$('#tnum');if(!b)return;b.textContent=Math.max(0,Math.ceil(left/1000));const c=$('#tring');if(c)c.style.strokeDashoffset=String(Math.round(302*(1-Math.max(0,left)/(total*1000))))}
+const fmtT=(s,total)=>total>=90?`${Math.floor(s/60)}:${pad(s%60)}`:String(s);
+function updTimer(left,total){const b=$('#tnum');if(!b)return;b.textContent=fmtT(Math.max(0,Math.ceil(left/1000)),total);const c=$('#tring');if(c)c.style.strokeDashoffset=String(Math.round(302*(1-Math.max(0,left)/(total*1000))))}
 function curVar(st){const a=S.active;const base=a.stage-(a.easy[st.id]?1:0);return variant(st.id,base)}
 function done(skipped){const a=S.active,st=R.steps[a.i];
  if(st.k==='ex'){if(skipped)a.skip++;else{const v=curVar(st);const reps=v.sec?v.sec:(+$('#reps')?.value||v.r[1]);const kg=v.kg?(+String($('#kgIn')?.value||'').replace(',','.')||0):0;
   (a.log[st.id]??=[]).push({reps,kg,easy:!!a.easy[st.id]});if(kg)S.lastKg[st.id]=kg;S.lastReps={...(S.lastReps||{}),[st.id]:reps}}}
  else if(skipped&&(st.k==='cw'))a.skip++;
  a.i++;enterStep()}
-function phase(st){return st.k==='warm'?['Розминка','']:st.k==='ex'?[`Силова · коло ${st.r}/${st.R}`,'']:st.k==='rest'?['Відпочинок','rest']:st.k==='cw'?[`Кардіо · ${st.i}/${st.N}`,'cardio']:st.k==='cr'?['Кардіо · відновлення','rest']:['Заминка','']}
+function phase(st){return st.k==='warm'?['Розминка','']:st.k==='ex'?[`Силова · коло ${st.r}/${st.R}`,'']:st.k==='rest'?['Відпочинок','rest']:st.k==='cw'?[st.liss?`Кардіо-блок · ${st.i}/${st.N} · 5 хв`:`Кардіо · ${st.i}/${st.N}`,'cardio']:st.k==='cr'?['Кардіо · відновлення','rest']:['Заминка','']}
 function stepName(st){if(!st)return 'Фініш';if(st.k==='ex')return curVar(st).n;if(st.k==='cw')return CARDIO[st.c].n;return st.n}
 function drawRun(){const a=S.active,st=R.steps[a.i],nx=R.steps[a.i+1],[ph,pc]=phase(st);
  let body='',cues=[],img=null,en=null;
@@ -498,21 +583,23 @@ function drawRun(){const a=S.active,st=R.steps[a.i],nx=R.steps[a.i+1],[ph,pc]=ph
    ${v.kg?`<div class="kgrow"><label for="kgIn">Гантель, кг</label><input id="kgIn" inputmode="decimal" value="${a.log[st.id]?.at(-1)?.kg||(bump?bump:lastKg)||''}" placeholder="напр. 6"></div>
     ${bump?`<div class="hint">Минулого разу все вийшло на ${lastKg} кг. Спробуй ${bump} кг.</div>`:''}`:''}
    <button class="btn hot wide" data-a="done" style="margin-top:6px">Готово</button>`}`;
- }else if(st.k==='cw'){const c=CARDIO[st.c];img=c.img;en=c.en;cues=c.cue;body=demo(img,c.n)+timerHtml(st.sec)}
+ }else if(st.k==='cw'){const c=CARDIO[st.c];img=c.img;en=c.en;cues=st.liss?['Розмовний темп: можеш говорити, але не співати',...c.cue]:c.cue;body=demo(img,c.n)+timerHtml(st.sec)}
  else if(st.k==='warm'||st.k==='cool'){img=st.img;en=st.en||null;body=demo(img,st.n)+timerHtml(st.sec)}
  else body=timerHtml(st.sec)+(nx?`<p style="text-align:center">Далі: <b>${esc(stepName(nx))}</b></p>${nx.k==='ex'?`<div style="max-width:320px;margin:0 auto">${demo(curVar(nx).img,curVar(nx).n)}</div>`:''}`:'');
  const easyBtn=st.k==='ex'&&a.stage>0?`<button class="btn sm" data-a="easy">${a.easy[st.id]?'Звичайний варіант':'Легший варіант'}</button>`:'';
  $('#run').innerHTML=`<div class="wrap">
- <div class="runtop"><button class="btn sm" data-a="quit" aria-label="Закрити" style="background:#3d2e47">✕</button><div class="bar"><i style="width:${Math.round(a.i/R.steps.length*100)}%"></i></div><span class="small">${a.i+1}/${R.steps.length}</span></div>
+ <div class="runtop"><button class="btn sm" data-a="quit" aria-label="Закрити" style="background:#2a2d35">✕</button><div class="bar"><i style="width:${Math.round(a.i/R.steps.length*100)}%"></i></div><span class="small">${a.i+1}/${R.steps.length}</span></div>
  <span class="phase ${pc}">${ph}</span><h2>${esc(stepName(st))}</h2>
  ${body}
  ${cues.length?`<ul class="cues small">${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
  <div class="runbtns">${st.sec?`<button class="btn sm" data-a="pause">${R.paused?'Далі':'Пауза'}</button>`:''}${st.k==='rest'?'<button class="btn sm" data-a="plus">+15 с</button>':''}${easyBtn}${en?`<a class="btn sm" href="${yt(en)}" target="_blank" rel="noopener">Відео</a>`:''}<button class="btn sm" data-a="skip">Пропустити</button></div>
  ${st.k!=='rest'&&nx?`<p class="next">Далі: ${esc(stepName(nx))}</p>`:''}</div>`;
  if(st.sec)updTimer(R.end-Date.now(),st.sec)}
-const timerHtml=sec=>`<div class="timer"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="48" fill="none" stroke="#3d2e47" stroke-width="8"/><circle id="tring" cx="55" cy="55" r="48" fill="none" stroke="var(--hot)" stroke-width="8" stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="0"/></svg><b id="tnum">${sec}</b></div>`;
+const timerHtml=sec=>`<div class="timer"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="48" fill="none" stroke="#2a2d35" stroke-width="8"/><circle id="tring" cx="55" cy="55" r="48" fill="none" stroke="var(--hot)" stroke-width="8" stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="0"/></svg><b id="tnum">${fmtT(sec,sec)}</b></div>`;
 
 async function finish(){clearInterval(tick);const a=S.active,steps=R.steps;
+ if(a.type==='C'){const before=lvl(S.xp).L,min=Math.max(1,Math.round((Date.now()-a.start)/60000)),xp=addCardio(dkey(),min,'home');const got=checkAch();
+  S.active=null;save();closeRun();render();showResult({title:'Кардіо-день зараховано',before,gains:[[`Кардіо ${min} хв`,xp],...got.map(g=>['Досягнення: '+g.n,30])]});return}
  const before=lvl(S.xp).L,maxBefore=S.maxStage;
  const total=steps.filter(s=>s.k==='ex').length,doneEx=Object.values(a.log).reduce((n,s)=>n+s.length,0);
  const prs=[],bumpNext={};
@@ -523,7 +610,7 @@ async function finish(){clearInterval(tick);const a=S.active,steps=R.steps;
  const ratio=total?doneEx/total:1,full=a.i>=steps.length&&a.skip===0;
  const gains=[['Тренування',Math.max(20,Math.round((100+15*a.stage)*ratio))]];
  if(full)gains.push(['Без пропусків',25]);if(prs.length)gains.push([`Нові рекорди × ${prs.length}`,10*prs.length]);
- const w={id:uid(),date:dkey(),start:a.start,type:a.type,tier:a.stage,min:Math.max(1,Math.round((Date.now()-a.start)/60000)),sets:a.log,skip:a.skip,full,prs,xp:0};
+ const w={id:uid(),date:dkey(),start:a.start,type:a.type,tier:a.stage,deload:!!a.deload,min:Math.max(1,Math.round((Date.now()-a.start)/60000)),sets:a.log,skip:a.skip,full,prs,xp:0};
  S.workouts.push(w);if((weekCounts(S)[weekKey(new Date())]||0)===3)gains.push(['Повний тиждень',50]);
  let xp=gains.reduce((n,g)=>n+g[1],0);S.xp+=xp;const got=checkAch();got.forEach(g=>gains.push(['Досягнення: '+g.n,30]));w.xp=xp+got.length*30;
  S.pendingBump=bumpNext;S.active=null;save();closeRun();render();
@@ -577,13 +664,22 @@ function makeDemo(){S=fresh();S.demo=true;S.settings={name:'Орест',days:[0,
   const stage=wk<2?0:1,sets={};PLAN[t].ex.forEach(id=>{const v=variant(id,stage);sets[id]=Array.from({length:STAGES[stage].rounds},()=>({reps:v.sec?v.sec:v.r[1]-(wk%2),kg:v.kg?kg[id]:0}));});
   const rpe=[7,8,7,8,7][wk%5];S.workouts.push({id:uid(),date:dkey(d),start:d.setHours(18,30),type:t,tier:stage,min:stage?36:29,sets,skip:0,full:true,prs:wk>2&&dd===0?['push']:[],xp:0,rpe});t=t==='A'?'B':'A'}
  S.workouts.forEach(w=>{w.xp=100+15*w.tier+25+(w.prs.length?10:0);S.xp+=w.xp});
- for(let i=0;i<6;i++){const d=new Date(start);d.setDate(d.getDate()+i*7);S.body.push({date:dkey(d),kg:+(84.6-i*0.6+(i%2?.3:0)).toFixed(1),waist:92-i})}
- S.rec={squat:{reps:20,kg:0},push:{reps:12,kg:0},pull:{reps:5,kg:0},core:{reps:30,kg:0},hinge:{reps:12,kg:0},lunge:{reps:12,kg:0},dip:{reps:12,kg:0},abs:{reps:12,kg:0}};S.stage=1;S.maxStage=1;S.tests=[{date:dkey(start),to:1,pass:true,res:[]}];S.xp+=150;checkAch()}
+ for(let i=0;i<6;i++){const d=new Date(start);d.setDate(d.getDate()+i*7);S.body.push({date:dkey(d),kg:+(85-i*0.7+(i%2?.3:0)).toFixed(1),waist:96-i})}
+ S.rec={squat:{reps:20,kg:0},push:{reps:12,kg:0},pull:{reps:5,kg:0},core:{reps:30,kg:0},hinge:{reps:12,kg:0},lunge:{reps:12,kg:0},dip:{reps:12,kg:0},abs:{reps:12,kg:0}};S.settings.goalKg=75;S.settings.startKg=85;S.settings.stepGoal=8000;S.settings.deload=true;
+ for(let i=0;i<14;i++){const k=dkey(addDays(new Date(),-i));S.steps[k]=[9200,7400,10300,8600,6100,8800,11200,5400,8300,9900,7900,8100,6600,9400][i]}
+ for(let i=1;i<5;i++){const d=addDays(new Date(),-i*3-1);S.cardio.push({id:uid(),date:dkey(d),min:i%2?30:25,kind:i%2?'walk':'home'})}
+ S.stage=1;S.maxStage=1;S.tests=[{date:dkey(start),to:1,pass:true,res:[]}];S.xp+=150;checkAch()}
 
 /* ============ events ============ */
 const ACT={
  tab:v=>{tab=v;render();scrollTo(0,0)},
  start:()=>startRun(),resume:()=>openRun(),
+ cardio:()=>startRun('C'),
+ day:v=>{selDay=v;render()},
+ wk:v=>{weekOff+=+v;const m=addDays(monday(new Date()),weekOff*7);selDay=weekOff===0?dkey():dkey(m);render()},
+ walk:async()=>{const k=selDay>dkey()?dkey():selDay;const r=await ask('Записати активність',`<p class="small muted">${esc(fmtLong(k))}</p><label class="f" for="wMin">Хвилин</label><input id="wMin" inputmode="numeric" value="30"><label class="f" for="wKind">Що це було</label><select id="wKind"><option value="walk">Швидка прогулянка</option><option value="bike">Велосипед</option><option value="other">Інша активність</option></select>`,[['Зберегти','hot'],['Скасувати','ghost']]);
+  if(r!==0)return;const min=Math.round(+$('#wMin').value||0);if(!(min>0&&min<600)){toast('Вкажи хвилини');return}const before=lvl(S.xp).L,xp=addCardio(k,min,$('#wKind').value),got=checkAch();save();render();
+  if(got.length||lvl(S.xp).L>before)showResult({title:'Активність записано',before,gains:[[`${min} хв`,xp],...got.map(a=>['Досягнення: '+a.n,30])]});else toast(xp?`+${xp} XP`:'Записано')},
  demo:()=>{makeDemo();save();render()},
  cleardemo:async()=>{const r=await ask('Почати з нуля?','<p>Демо-дані буде видалено.</p>',[['Так, почати','hot'],['Скасувати','ghost']]);if(r===0){S=fresh();save();render()}},
  exinfo:id=>{const v=variant(id,S.stage),e=EX[id];ask(v.n,`${demo(v.img,v.n)}<p style="margin-top:10px"><b>${repTxt(v)}</b>${v.kg?' · з гантелями':''}</p><ul class="cues small">${e.cue.concat(v.note?[v.note]:[]).map(c=>`<li>${esc(c)}</li>`).join('')}</ul><p class="small"><a href="${yt(v.en)}" target="_blank" rel="noopener">Відео техніки на YouTube</a></p>
@@ -621,12 +717,20 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='ca'||t.id==='cb')updCmp();
  if(t.id==='nm'){S.settings.name=t.value.trim();save()}
  if(t.id==='snd'){S.settings.sound=t.checked;save()}
+ if(t.id==='dlSet'){S.settings.deload=t.checked;save()}
+ if(t.id==='goalSet'){const g=+String(t.value).replace(',','.');S.settings.goalKg=g>30&&g<300?g:null;if(S.settings.goalKg&&S.settings.startKg==null)S.settings.startKg=latestKg(S);save()}
+ if(t.id==='stepSet'){const g=Math.round(+t.value);if(g>=1000&&g<=50000){S.settings.stepGoal=g;save()}}
  if(t.dataset.day&&S.settings.onboarded&&tab==='more'){S.settings.days=[...document.querySelectorAll('[data-day]:checked')].map(x=>+x.dataset.day);save()}});
-document.addEventListener('submit',e=>{if(e.target.id!=='bodyF')return;e.preventDefault();const kg=+String($('#kg').value).replace(',','.'),wa=+String($('#waist').value).replace(',','.');
+document.addEventListener('submit',e=>{
+ if(e.target.id==='stepsF'){e.preventDefault();const n=Math.round(+String($('#stepsIn').value).replace(/\s/g,''));if(!(n>=0&&n<100000)){toast('Вкажи кількість кроків');return}
+  const k=selDay>dkey()?dkey():selDay,g=S.settings.stepGoal||8000,prev=S.steps[k]||0,before=lvl(S.xp).L;S.steps[k]=n;let xp=0;if(prev<g&&n>=g){xp=10;S.xp+=10}const got=checkAch();save();render();
+  if(got.length||lvl(S.xp).L>before)showResult({title:'Кроки записано',before,gains:[['Норма кроків',xp],...got.map(a=>['Досягнення: '+a.n,30])]});else toast(xp?'Норма виконана! +10 XP':'Кроки збережено');return}
+ if(e.target.id==='goalF'){e.preventDefault();const g=+String($('#goalIn').value).replace(',','.');if(!(g>30&&g<300)){toast('Вкажи вагу в кг');return}S.settings.goalKg=g;if(S.settings.startKg==null)S.settings.startKg=latestKg(S);save();render();return}
+ if(e.target.id!=='bodyF')return;e.preventDefault();const kg=+String($('#kg').value).replace(',','.'),wa=+String($('#waist')?.value||'').replace(',','.');
  if(!(kg>30&&kg<300)){toast('Вкажи вагу в кг');return}const k=dkey(),ex=S.body.find(b=>b.date===k);const before=lvl(S.xp).L;
- if(ex){ex.kg=kg;if(wa)ex.waist=wa}else{S.body.push({date:k,kg,...(wa?{waist:wa}:{})});S.xp+=10;toast('+10 XP')}
+ if(ex){ex.kg=kg;if(wa)ex.waist=wa}else{S.body.push({date:k,kg,...(wa?{waist:wa}:{})});S.xp+=10;toast('+10 XP')}if(S.settings.startKg==null)S.settings.startKg=sortedBody(S)[0].kg;
  const got=checkAch();save();render();if(got.length||lvl(S.xp).L>before)showResult({title:'Вагу записано',before,gains:[['Запис ваги',ex?0:10],...got.map(a=>['Досягнення: '+a.n,30])]})});
-$('#importIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.workouts))throw 0;const pd=d.photoData||{};delete d.photoData;for(const[id,u]of Object.entries(pd)){try{await Store.putPhoto(id,await (await fetch(u)).blob())}catch{}}S={...fresh(),...d,settings:{...fresh().settings,...d.settings}};save();render();toast('Дані імпортовано')}catch{toast('Це не файл резервної копії')}};
+$('#importIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.workouts))throw 0;const pd=d.photoData||{};delete d.photoData;for(const[id,u]of Object.entries(pd)){try{await Store.putPhoto(id,await (await fetch(u)).blob())}catch{}}S={...fresh(),...d,settings:{...fresh().settings,...d.settings}};selDay=dkey();save();render();toast('Дані імпортовано')}catch{toast('Це не файл резервної копії')}};
 addEventListener('resize',()=>{if(tab==='prog')drawWeight()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R&&!R.paused)onTick()});
 
