@@ -1,0 +1,31 @@
+name: LVL UP reminders
+# Hourly check (07:00–23:00 Kyiv). Sends a push only when a reminder is due; times and days come from the LVLUP_PUSH secret.
+on:
+  schedule:
+    - cron: '7 4-21 * * *'
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'What to send now: test, train, food or weigh'
+        default: 'test'
+permissions:
+  contents: read
+concurrency:
+  group: remind
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/push
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund --prefix .github/push web-push@4.0.0
+      - run: node .github/push/send.mjs
+        env:
+          LVLUP_PUSH: ${{ secrets.LVLUP_PUSH }}
+          KIND: ${{ github.event.inputs.kind }}

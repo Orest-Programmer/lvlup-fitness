@@ -200,6 +200,15 @@ textarea{resize:vertical;line-height:1.4}
 .fe .fen{flex:1;text-align:left;display:block;padding:0;min-height:44px}
 .fe .fen b{display:block;font-weight:700;line-height:1.25}
 .fe .x,.fci .x{width:36px;flex:none;color:var(--mute);font-size:22px}
+.hero{position:relative}.hero h1{padding-right:44px}
+.bell{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.18)}
+.bell i{position:absolute;top:3px;right:3px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--lime);color:#111;font-size:11px;line-height:18px;font-weight:800;font-style:normal;text-align:center}
+.nt{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.nt>i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--mute)}
+.nt.hot>i{background:var(--hot)}.nt.ok>i{background:var(--ok)}.nt.bad>i{background:var(--bad)}.nt.info>i{background:var(--lime)}
+.nt>div{flex:1;min-width:0}.nt b{display:block;font-size:15px}.nt span{display:block;font-size:13px;color:var(--mute)}
+.nt u{text-decoration:none;font-size:11px;color:var(--lime);flex:none}
+.nbox{max-height:60vh;overflow:auto;margin:0 -4px;padding:0 4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
 .chips button{background:var(--card2);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;min-height:36px}
 .fci{display:grid;grid-template-columns:minmax(0,1fr) 76px 52px 36px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -373,9 +382,9 @@ const Store={
 };
 async function detect(){try{const c=new AbortController();setTimeout(()=>c.abort(),1500);const r=await fetch('/api/ping',{signal:c.signal,cache:'no-store'});SERVER=r.ok&&(await r.json()).app==='lvlup'}catch{SERVER=false}}
 
-const fresh=()=>({v:1,created:dkey(),xp:0,stage:0,maxStage:0,workouts:[],body:[],photos:[],tests:[],ach:{},rec:{},lastKg:{},active:null,steps:{},cardio:[],food:{},fdrafts:{},fscore:{},settings:{buf:5,name:'',days:[0,2,4],sound:true,onboarded:false,goalKg:null,startKg:null,stepGoal:8000,deload:true,sex:'m',age:null,height:null,act:1.375,pace:20,kcalOwn:null},demo:false});
+const fresh=()=>({v:1,created:dkey(),xp:0,stage:0,maxStage:0,workouts:[],body:[],photos:[],tests:[],ach:{},rec:{},lastKg:{},active:null,steps:{},cardio:[],food:{},fdrafts:{},fscore:{},inbox:[],inboxSeen:0,settings:{buf:5,name:'',days:[0,2,4],sound:true,onboarded:false,goalKg:null,startKg:null,stepGoal:8000,deload:true,sex:'m',age:null,height:null,act:1.375,pace:20,kcalOwn:null},demo:false});
 let S=fresh(),tab='home',saveT;
-function save(){clearTimeout(saveT);saveT=setTimeout(()=>Store.save(S).catch(()=>toast('Не вдалося зберегти. Сервер на ПК запущений?')),250)}
+function save(){try{const n=S.settings.onboarded&&nutr();S.ntarget=n?n.target:null}catch{}clearTimeout(saveT);saveT=setTimeout(()=>Store.save(S).catch(()=>toast('Не вдалося зберегти. Сервер на ПК запущений?')),250)}
 
 /* ============ derived ============ */
 const weekCounts=s=>{const m={};s.workouts.forEach(w=>{const k=weekKey(parseD(w.date));m[k]=(m[k]||0)+1});return m};
@@ -417,6 +426,51 @@ function buildSteps(type,stage,deload){const st=[];
  COOL.forEach(w=>st.push({k:'cool',n:w.n,img:w.img,sec:40}));return st}
 const estMin=(type,stage,dl)=>Math.round(buildSteps(type,stage,dl).reduce((a,s)=>a+(s.sec||(variant(s.id,stage).side?70:45)),0)/60);
 
+/* ============ inbox: bell with reminders and an event log ============ */
+function note(kind,t,d,key){S.inbox||=[];if(key)S.inbox=S.inbox.filter(x=>x.key!==key);S.inbox.unshift({id:uid(),ts:Date.now(),kind,t,d:d||'',...(key?{key}:{})});if(S.inbox.length>40)S.inbox.length=40}
+function syncLevel(){const L=lvl(S.xp).L;if(S.lastL==null){S.lastL=L;return}if(L>S.lastL)note('ok',`Новий рівень ${L}`,'Так тримати!');else if(L<S.lastL)note('bad',`Рівень знизився до ${L}`,'Через мінус за харчування або видалене тренування');S.lastL=L}
+function reminders(){const out=[],now=new Date(),h=now.getHours(),today=dkey(),sched=schedule(),t=sched[today],done=S.workouts.some(w=>w.date===today);
+ if(S.active)out.push({kind:'hot',t:'Тренування на паузі',d:'Можна продовжити з того ж місця',a:'goto',v:'home'});
+ else if(t&&!done)out.push({kind:'hot',t:`Сьогодні тренування ${t}`,d:`≈ ${estMin(t,S.stage,isDeload(now))} хв удома`,a:'goto',v:'home'});
+ const n=nutr();if(n){const tt=dayTot(today),y=dkey(addDays(now,-1)),yt=dayTot(y);
+  if(!dayFood(today).length){if(h>=12)out.push({kind:'info',t:'Ще нічого не записано з їжі',d:'Можна по прийомах або все разом увечері',a:'goto',v:'food'})}
+  else if(h>=17){const r=n.target-tt.k;out.push({kind:r<0?'bad':'info',t:r<0?`Перебір ${-r} ккал`:`Лишилось ${r} ккал на сьогодні`,d:`Зʼїдено ${tt.k} з ${n.target}`,a:'goto',v:'food'})}
+  if(dayFood(y).length&&yt.k<800&&y>=(S.fscoreFrom||y))out.push({kind:'info',t:`Вчора записано лише ${yt.k} ккал`,d:'Допиши, щоб день зарахувався в бали',a:'fyday'})}
+ const lb=[...S.body].sort((a,b)=>a.date<b.date?1:-1)[0],dd=lb?Math.round((parseD(today)-parseD(lb.date))/864e5):null;
+ if(dd===null||dd>=7)out.push({kind:'info',t:'Час зважитись',d:dd===null?'Запиши першу вагу, щоб бачити прогрес':`Остання вага ${dd} дн. тому. Найкраще зранку натще`,a:'goto',v:'prog'});
+ const lp=[...S.photos].sort((a,b)=>a.date<b.date?1:-1)[0],pd=Math.round((parseD(today)-parseD(lp?lp.date:S.created))/864e5);
+ if(pd>=28)out.push({kind:'info',t:'Час для фото прогресу',d:'Раз на 4 тижні: те саме місце, світло і поза',a:'goto',v:'photo'});
+ const g=gate();if(g&&g.ready&&S.stage===S.maxStage)out.push({kind:'ok',t:`Можна пройти тест на етап ${g.s+2}`,d:'Коли відчуєш, що готовий',a:'goto',v:'home'});
+ return out}
+const unread=()=>(S.inbox||[]).filter(x=>x.ts>(S.inboxSeen||0)).length;
+function bellHtml(){const n=reminders().length+unread();return `<button class="bell" data-a="inbox" aria-label="Сповіщення${n?`: ${n}`:''}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${n?`<i>${n>9?'9+':n}</i>`:''}</button>`}
+const ago=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?'щойно':m<60?`${m} хв тому`:m<1440?`${Math.round(m/60)} год тому`:fmtD(dkey(new Date(ts)))};
+/* removing a workout or cardio session: XP back, records and achievements re-checked */
+function recRebuild(ids){for(const id of ids){let r=null;for(const w of S.workouts){const hard=(w.sets?.[id]||[]).filter(x=>!x.easy);if(!hard.length)continue;
+ const br=Math.max(...hard.map(x=>x.reps)),bk=Math.max(...hard.map(x=>x.kg||0));r={reps:Math.max(br,r?.reps||0),kg:Math.max(bk,r?.kg||0)}}if(r)S.rec[id]=r;else delete S.rec[id]}}
+function revokeAch(){const lost=[];for(const a of ACH)if(S.ach[a.id]&&!a.t(S)){delete S.ach[a.id];lost.push(a)}return lost}
+/* ============ phone reminders (Web Push sent by a scheduled GitHub Action) ============ */
+const b64u=a=>btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((x.length+3)%4)),c=>c.charCodeAt(0));
+function pushCode(){const sub=localStorage.getItem('lvlup_pushsub'),k=JSON.parse(localStorage.getItem('lvlup_vapid')||'null');if(!sub||!k)return '';const P=S.settings.push||{};
+ const o={v:1,sub:JSON.parse(sub),pub:k.pub,priv:k.priv,subj:location.origin+location.pathname,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Kyiv',days:S.settings.days,r:{train:P.train??null,food:P.food??null,weigh:P.weigh??null}};
+ return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function ghSecretUrl(){const gh=location.hostname.endsWith('.github.io'),u=gh?location.hostname.split('.')[0]:'Orest-Programmer',r=gh?(location.pathname.split('/').filter(Boolean)[0]||''):'lvlup-fitness';return `https://github.com/${u}/${r}/settings/secrets/actions`}
+function pushCard(){const sup='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,ios=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const P=S.settings.push||(S.settings.push={train:17,food:20,weigh:8}),sub=localStorage.getItem('lvlup_pushsub'),code=sub?pushCode():'',copied=sub&&localStorage.getItem('lvlup_pushcopied')===code,ever=!!localStorage.getItem('lvlup_pushever');
+ const hs=(id,v,l)=>`<div><label class="f" for="${id}">${l}</label><select id="${id}" data-push="${id}"><option value="" ${v==null?'selected':''}>вимк.</option>${Array.from({length:17},(_,i)=>i+6).map(x=>`<option value="${x}" ${v===x?'selected':''}>${x}:00</option>`).join('')}</select></div>`;
+ return `<div class="card"><h2>Нагадування на телефон</h2>
+  <p class="small muted" style="margin-top:-4px">Небагато і по ділу: у дні тренувань, увечері про їжу і в понеділок про вагу. Текст підлаштовується: якщо їжу вже записано, покаже, скільки лишилось.</p>
+  <div class="grid3">${hs('puT',P.train,'Тренування')}${hs('puF',P.food,'Їжа')}${hs('puW',P.weigh,'Вага, пн')}</div>
+  ${!sup||(ios&&!standalone)?`<p class="small" style="margin-top:10px">${ios&&!standalone?'На iPhone сповіщення працюють, лише коли LVL UP відкрито з іконки на головному екрані.':'Цей браузер не підтримує сповіщення.'}</p>`
+  :!sub?`<button class="btn hot wide" style="margin-top:12px" data-a="pushon">Увімкнути сповіщення</button>`
+  :copied?`<p class="small" style="margin-top:12px"><b>Готово.</b> Якщо код додано в GitHub як <b>LVLUP_PUSH</b>, нагадування приходитимуть у вибрані години (можливе запізнення до 15–20 хв).</p>
+   <div class="row" style="flex-wrap:wrap"><button class="btn ghost sm" data-a="pushtest">Перевірити</button><button class="btn ghost sm" data-a="pushcopy">Скопіювати код ще раз</button><button class="btn ghost sm" data-a="pushoff">Вимкнути</button></div>`
+  :`<p class="small" style="margin-top:12px"><b>${ever?'Години або дні змінились: онови код у GitHub.':'Сповіщення дозволені. Лишився один крок, одноразово:'}</b></p>
+   <ol class="small" style="padding-left:18px;margin:6px 0 10px"><li>Натисни «Скопіювати код».</li><li>Натисни «Відкрити GitHub» і увійди.</li><li>${ever?'Біля <b>LVLUP_PUSH</b> натисни олівець, встав новий код і натисни Update secret.':'Натисни <b>New repository secret</b>. У Name напиши <b>LVLUP_PUSH</b>, у Secret встав код і натисни Add secret.'}</li></ol>
+   <div class="row" style="flex-wrap:wrap"><button class="btn hot sm" data-a="pushcopy">Скопіювати код</button><a class="btn ghost sm" href="${ghSecretUrl()}" target="_blank" rel="noopener">Відкрити GitHub</a><button class="btn ghost sm" data-a="pushtest">Перевірити</button><button class="btn ghost sm" data-a="pushoff">Вимкнути</button></div>`}
+ </div>`}
+
 /* ============ UI bits ============ */
 /* demo frames: _0 start, _1 end; where made, _f0…_f4 = smooth motion frames */
 const XF=new Set(["Arm_Circles", "Bench_Dips", "Bodyweight_Squat", "Bodyweight_Walking_Lunge", "Burpee", "Butt_Lift_Bridge", "Cat_Stretch", "Childs_Pose", "Chin-Up", "Dead_Bug", "Dynamic_Chest_Stretch", "Fast_Skipping", "Freehand_Jump_Squat", "Hanging_Leg_Raise", "High_Knees", "Hug_Knees_To_Chest", "Incline_Push-Up", "Jumping_Jacks", "Kneeling_Hip_Flexor", "Mountain_Climbers", "Plank", "Pullups", "Push-Ups_With_Feet_Elevated", "Pushups", "Reverse_Crunch", "Scapular_Pull-Up", "Seated_Floor_Hamstring_Stretch", "Shadow_Boxing", "Side_Bridge", "Single_Leg_Glute_Bridge", "Split_Squats", "Standing_Hip_Circles", "Step-up_with_Knee_Raise", "Superman", "Worlds_Greatest_Stretch"]);
@@ -456,8 +510,8 @@ function goalHtml(){const w=wstats(),g=S.settings.goalKg;
 function vDay(k){const today=dkey(),sched=schedule(),ws=S.workouts.filter(w=>w.date===k),cs=(S.cardio||[]).filter(c=>c.date===k);
  const dow=(parseD(k).getDay()+6)%7,planned=S.settings.days.includes(dow),t=sched[k],first=Object.keys(sched).sort()[0]===k,dl=isDeload(parseD(k));
  let h=`<p class="muted small">${k===today?'Сьогодні, ':''}${esc(fmtLong(k))}${dl?' · <span class="tag">розвантажувальний тиждень</span>':''}</p>`;
- ws.forEach(w=>{h+=`<h2>Зроблено: тренування ${w.type}</h2><p class="small muted">${w.min} хв · етап ${w.tier+1} · +${w.xp} XP${w.rpe?` · RPE ${w.rpe}`:''}</p>`});
- if(cs.length)h+=`<p class="small"><b>Кардіо:</b> ${cs.map(c=>`${c.min} хв, ${esc(KIND[c.kind]||'')}`).join('; ')}</p>`;
+ ws.forEach(w=>{h+=`<h2>Зроблено: тренування ${w.type}</h2><div class="row" style="justify-content:space-between"><p class="small muted" style="margin:0">${w.min} хв · етап ${w.tier+1} · +${w.xp} XP${w.rpe?` · RPE ${w.rpe}`:''}</p><button class="btn ghost sm" data-a="wdel" data-v="${esc(w.id)}">Видалити</button></div>`});
+ if(cs.length)h+=`<p class="small" style="margin-bottom:0"><b>Кардіо:</b></p>${cs.map(c=>`<div class="row" style="justify-content:space-between"><span class="small">${c.min} хв, ${esc(KIND[c.kind]||'')}</span><button class="x" data-a="cdel" data-v="${esc(c.id)}" aria-label="Видалити кардіо">×</button></div>`).join('')}`;
  if(t&&!ws.length){const P=PLAN[t];
   h+=`<h2>Тренування ${t}: ${P.n}</h2><div class="row small muted"><span>≈ ${estMin(t,S.stage,dl)} хв</span><span>·</span><span>${dl?'легший тиждень: на 1 коло менше, коротше кардіо':esc(STAGES[S.stage].d)}</span></div>
   <div class="exl">${P.ex.map(id=>{const v=variant(id,S.stage);return `<button class="exi" data-a="exinfo" data-v="${id}">${thumb(v.img,v.n)}<div><b>${esc(v.n)}</b><span>${repTxt(v)}</span></div></button>`}).join('')}
@@ -479,7 +533,7 @@ function vHome(){
  const lastR=S.workouts.slice(-2);const tooHard=lastR.length===2&&lastR.every(w=>w.rpe>=9)&&S.stage>0;
  const recent=Object.entries(S.ach).sort((a,b)=>a[1]<b[1]?1:-1).slice(0,3).map(([id])=>ACH.find(a=>a.id===id)).filter(Boolean);
  const range=`${addDays(m0,0).toLocaleDateString('uk-UA',{day:'numeric',month:'short'})} – ${addDays(m0,6).toLocaleDateString('uk-UA',{day:'numeric',month:'short'})}`;
- return `<section class="hero"><div class="wrap in">
+ return `<section class="hero">${bellHtml()}<div class="wrap in">
   <div class="lv"><span class="lvnum">${li.L}</span><small>рівень</small></div>
   <div><h1>${esc(S.settings.name||'Атлет')}</h1><p>Етап ${S.stage+1} · <b>${st.n}</b></p>
   <div class="xpbar"><i style="width:${Math.round(li.cur/li.need*100)}%"></i></div><p class="xpt">${li.cur} / ${li.need} XP до рівня ${li.L+1}</p></div></div></section>
@@ -535,7 +589,7 @@ function vProg(){
  const wc=weekCounts(S),weeks=[];const d=monday(new Date());for(let i=0;i<8;i++){weeks.unshift(dkey(d));d.setDate(d.getDate()-7)}
  const body=[...S.body].sort((a,b)=>a.date<b.date?-1:1),lastB=body.at(-1),firstB=body[0];
  const recs=Object.entries(S.rec).map(([id,r])=>{const e=EX[id];return e?`<div class="it"><span>${esc(e.p)}</span><b>${r.kg?r.kg+' кг × ':''}${r.reps}${e.st.some(v=>v.sec)&&!r.kg&&r.reps>25?' с':''}</b></div>`:''}).join('');
- const hist=[...S.workouts].reverse().slice(0,15).map(w=>`<div class="it"><span>${fmtD(w.date)} · ${w.type} · етап ${w.tier+1}${w.rpe?` · RPE ${w.rpe}`:''}</span><b>+${w.xp} XP</b></div>`).join('');
+ const hist=[...S.workouts].reverse().slice(0,15).map(w=>`<div class="it"><span>${fmtD(w.date)} · ${w.type} · етап ${w.tier+1}${w.rpe?` · RPE ${w.rpe}`:''}</span><b>+${w.xp} XP</b><button class="x" data-a="wdel" data-v="${esc(w.id)}" aria-label="Видалити тренування ${fmtD(w.date)}">×</button></div>`).join('');
  return `<div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))"><h1 style="font-size:28px;margin:8px 0">Прогрес</h1>
  <div class="card"><h2>Вага тіла</h2>
   <form id="bodyF" class="grid2"><div><label class="f" for="kg">Вага, кг</label><input id="kg" inputmode="decimal" placeholder="${lastB?.kg??'80'}"></div><div><label class="f" for="waist">Талія, см (необовʼязково)</label><input id="waist" inputmode="decimal" placeholder="${lastB?.waist??''}"></div>
@@ -598,6 +652,7 @@ function vMore(){const li=lvl(S.xp);
   <p class="small"><b>Прогресія з власною вагою:</b> спочатку додаєш повтори до верху діапазону, далі уповільнюєш темп (3 с вниз), а потім переходиш на важчий варіант вправи через тест етапу. Останні 2 повтори мають бути важкими, але технічними.</p><p class="small"><b>Турнік:</b> перед кожним тренуванням перевір, що він надійно сидить. Не стрибай на нього різко.</p>
   <p class="small muted">Це не медична порада. Якщо є проблеми з серцем, тиском, суглобами чи травми, порадься з лікарем. Різкий біль — зупинись.</p></div>
  <div class="card"><h2>Досягнення · ${Object.keys(S.ach).length}/${ACH.length}</h2><div class="ach">${ACH.map(a=>`<div class="${S.ach[a.id]?'on':''}"><b>${esc(a.n)}</b><span>${esc(a.d)}</span></div>`).join('')}</div></div>
+ ${pushCard()}
  <div class="card"><h2>Налаштування</h2>
   <label class="f" for="nm">Імʼя</label><input id="nm" value="${esc(S.settings.name)}" maxlength="30">
   <label class="f">Дні тренувань</label><div class="days">${DOW.map((d,i)=>`<label><input type="checkbox" data-day="${i}" ${S.settings.days.includes(i)?'checked':''}>${d}</label>`).join('')}</div>
@@ -610,7 +665,7 @@ function vMore(){const li=lvl(S.xp);
  <p class="small muted" style="text-align:center">Фото вправ: free-exercise-db (public domain). Рух між кадрами домальовано Wan 2.2, а джампінг-джек, берпі, марш і бокс згенеровано повністю.</p></div>`}
 
 const VIEWS={home:vHome,food:vFood,prog:vProg,photo:vPhoto,more:vMore};
-function render(){if(!S.settings.onboarded)return onboard();
+function render(){if(!S.settings.onboarded)return onboard();syncLevel();
  $('#tabs').hidden=false;$('#view').innerHTML=VIEWS[tab]();
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
  $('#demoBar').innerHTML=S.demo?`<div class="demo-banner"><span>Демо-дані для перегляду</span><button data-a="cleardemo">Почати з чистого аркуша</button></div>`:'';
@@ -695,7 +750,7 @@ async function finish(){clearInterval(tick);const a=S.active,steps=R.steps;
  let xp=gains.reduce((n,g)=>n+g[1],0);S.xp+=xp;const got=checkAch();got.forEach(g=>gains.push(['Досягнення: '+g.n,30]));w.xp=xp+got.length*30;
  S.pendingBump=bumpNext;S.active=null;save();closeRun();render();
  showResult({title:'Тренування завершено',gains,before,w,maxBefore,rpe:true})}
-function checkAch(){const got=[];let more=true;while(more){more=false;for(const a of ACH)if(!S.ach[a.id]&&a.t(S)){S.ach[a.id]=dkey();S.xp+=30;got.push(a);more=true}}return got}
+function checkAch(){const got=[];let more=true;while(more){more=false;for(const a of ACH)if(!S.ach[a.id]&&a.t(S)){S.ach[a.id]=dkey();S.xp+=30;got.push(a);note('ok',`Досягнення: ${a.n}`,`${a.d} · +30 XP`);more=true}}return got}
 function showResult({title,gains,before,w,rpe,extra}){const li=lvl(S.xp),up=li.L>before;
  $('#over').innerHTML=`<div class="wrap"><div class="levelup"><div class="lv"><span class="lvnum">${li.L}</span><small>рівень</small></div>
   <h1 style="font-size:28px">${up?`Новий рівень ${li.L}!`:esc(title)}</h1>${up?`<p class="muted">${esc(title)}</p>`:''}</div>
@@ -717,7 +772,7 @@ function openTest(){const g=gate();if(!g)return;const T=TESTS[g.s];
  $('#testF').onsubmit=e=>{e.preventDefault();const res=T.items.map((it,i)=>({n:it.n,need:it.need,u:it.u,got:+$('#t'+i).value||0}));const pass=res.every(r=>r.got>=r.need);
   S.tests.push({date:dkey(),to:g.s+1,pass,res});const before=lvl(S.xp).L;
   const table=`<div class="card">${res.map(r=>`<div class="gain"><span>${esc(r.n)}</span><span class="${r.got>=r.need?'pass':'fail'}">${r.got} / ${r.need} ${r.u}</span></div>`).join('')}</div>`;
-  if(pass){S.maxStage=g.s+1;S.stage=g.s+1;S.xp+=150;const got=checkAch();save();render();
+  if(pass){S.maxStage=g.s+1;S.stage=g.s+1;S.xp+=150;note('ok',`Відкрито етап ${g.s+2}: ${STAGES[g.s+1].n}`,'Тест пройдено · +150 XP');const got=checkAch();save();render();
    showResult({title:`Етап ${g.s+2}: «${STAGES[g.s+1].n}» відкрито`,before,gains:[['Тест пройдено',150],...got.map(a=>['Досягнення: '+a.n,30])],extra:table+`<div class="card"><p class="small">Тепер: ${esc(STAGES[g.s+1].d)}. Якщо буде завелико, на попередній етап можна повернутися у вкладці «Програма».</p></div>`})}
   else{S.xp+=20;save();render();showResult({title:'Майже! Тест не зараховано',before,gains:[['Спроба тесту',20]],extra:table+'<div class="card"><p class="small">Потренуйся ще тиждень на поточному етапі й спробуй знову. Слабке місце видно в таблиці.</p></div>'})}}}
 
@@ -753,11 +808,34 @@ function makeDemo(){S=fresh();S.demo=true;S.settings={name:'Орест',days:[0,
  const DM=[['b','вівсянка на молоці, банан, кава з молоком'],['l','тарілка борщу зі сметаною, 2 скибки чорного хліба, котлета з гречкою'],['s','яблуко, кефір'],['d','куряче філе, салат з огірків і помідорів']];
  for(let i=0;i<10;i++){const k=dkey(addDays(new Date(),-i)),arr=[];DM.forEach(([m,t],j)=>{if(i===0&&j>1)return;if(i%3===1&&j===2)return;parseFood(t).items.forEach(x=>arr.push({id:uid(),m,n:x.n,g:x.g,k:itK(x),p:itP(x),src:'db',fid:x.fid,t:Date.now()-i*864e5+j}))});if(i%4===2)arr.push({id:uid(),m:'s',n:'Цукерка',g:30,k:135,p:1,src:'db',t:Date.now()-i*864e5+9});S.food[k]=arr}
  S.fscore={};S.fscoreFrom=dkey(addDays(new Date(),-9));scoreFood();
- checkAch()}
+ checkAch();S.inbox=[];S.inboxSeen=Date.now();S.lastL=null}
 
 /* ============ events ============ */
 const ACT={
  tab:v=>{tab=v;render();scrollTo(0,0)},
+ inbox:async()=>{const rs=reminders(),ev=(S.inbox||[]).slice(0,20),seen=S.inboxSeen||0;
+  const row=(x,extra)=>`<div class="nt ${x.kind}"><i></i><div><b>${esc(x.t)}</b>${x.d?`<span>${esc(x.d)}</span>`:''}</div>${extra||''}</div>`;
+  const html=`<div class="nbox">${rs.length?`<p class="small muted" style="margin:0 0 4px">Зараз</p>${rs.map((x,i)=>row(x,`<button class="btn sm" data-i="${i+1}">Відкрити</button>`)).join('')}`:'<p class="muted">Зараз нічого не треба робити.</p>'}
+   ${ev.length?`<p class="small muted" style="margin:14px 0 4px">Історія</p>${ev.map(x=>row({...x,d:(x.d?x.d+' · ':'')+ago(x.ts)},x.ts>seen?'<u>нове</u>':'')).join('')}`:''}</div>`;
+  S.inboxSeen=Date.now();save();const r=await ask('Сповіщення',html,[['Закрити','ghost']]);
+  if(r>0){const x=rs[r-1];if(x.a==='fyday'){foodDay=dkey(addDays(new Date(),-1));tab='food'}else tab=x.v;render();scrollTo(0,0)}else render()},
+ wdel:async id=>{const w=S.workouts.find(x=>x.id===id);if(!w)return;
+  const r=await ask('Видалити тренування?',`<p class="muted">${esc(fmtLong(w.date))} · тренування ${w.type} · ${w.min} хв.</p><p class="small">Знімемо <b>${w.xp} XP</b> за нього, а рекорди, досягнення і статистику перерахуємо. Скасувати це не можна.</p>`,[['Видалити','hot'],['Скасувати','ghost']]);if(r!==0)return;
+  S.workouts=S.workouts.filter(x=>x!==w);S.xp=Math.max(0,S.xp-(w.xp||0));recRebuild(Object.keys(w.sets||{}));const lost=revokeAch();
+  note('info','Тренування видалено',`${fmtD(w.date)} · −${w.xp} XP${lost.length?` · знято: ${lost.map(a=>a.n).join(', ')}`:''}`);save();render();toast(`Видалено, −${w.xp} XP`)},
+ cdel:async id=>{const c=(S.cardio||[]).find(x=>x.id===id);if(!c)return;const r=await ask('Видалити кардіо?',`<p class="muted">${esc(fmtLong(c.date))} · ${c.min} хв.</p>`,[['Видалити','hot'],['Скасувати','ghost']]);if(r!==0)return;
+  const before=cardioXp(c.date);S.cardio=S.cardio.filter(x=>x!==c);const xp=Math.max(0,before-cardioXp(c.date));S.xp=Math.max(0,S.xp-xp);revokeAch();note('info','Кардіо видалено',`${fmtD(c.date)} · −${xp} XP`);save();render();toast(xp?`Видалено, −${xp} XP`:'Видалено')},
+ pushon:async()=>{try{if((await Notification.requestPermission())!=='granted'){toast('Сповіщення не дозволено. Увімкни їх у Параметрах iPhone → Сповіщення → LVL UP');return}
+  const reg=await navigator.serviceWorker.ready;let k=JSON.parse(localStorage.getItem('lvlup_vapid')||'null');
+  if(!k){const kp=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);const raw=new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey)),jwk=await crypto.subtle.exportKey('jwk',kp.privateKey);k={pub:b64u(raw),priv:jwk.d};localStorage.setItem('lvlup_vapid',JSON.stringify(k))}
+  const old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe().catch(()=>{});
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(k.pub)});
+  localStorage.setItem('lvlup_pushsub',JSON.stringify(sub.toJSON()));localStorage.removeItem('lvlup_pushcopied');render();toast('Дозволено. Тепер скопіюй код')}catch(e){toast('Не вдалося увімкнути: '+(e&&e.message||e))}},
+ pushcopy:async()=>{const c=pushCode();if(!c)return;try{await navigator.clipboard.writeText(c);localStorage.setItem('lvlup_pushcopied',c);localStorage.setItem('lvlup_pushever','1');render();toast('Код скопійовано')}
+  catch{const pr=ask('Скопіюй код','<textarea id="pcode" readonly style="width:100%;min-height:120px;font-size:12px"></textarea><p class="small muted">Натисни на поле, виділи все і скопіюй.</p>',[['Готово']]);const ta=$('#pcode');if(ta)ta.value=c;await pr;localStorage.setItem('lvlup_pushcopied',c);localStorage.setItem('lvlup_pushever','1');render()}},
+ pushtest:async()=>{try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('LVL UP',{body:'Так виглядатиме нагадування. Справжні прийдуть у вибрані години.',icon:'icon.png',tag:'lvlup-test'});toast('Надіслано')}catch(e){toast('Не вийшло: '+(e&&e.message||e))}},
+ pushoff:async()=>{try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch{}
+  localStorage.removeItem('lvlup_pushsub');localStorage.removeItem('lvlup_pushcopied');render();toast('Вимкнено. Секрет LVLUP_PUSH у GitHub можна видалити')},
  start:()=>startRun(),resume:()=>openRun(),
  cardio:()=>startRun('C'),
  day:v=>{selDay=v;render()},
@@ -799,6 +877,7 @@ const ACT={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=ACT[b.dataset.a];if(f){e.preventDefault();f(b.dataset.v,b,e)}});
 document.addEventListener('input',e=>{if(e.target.id==='cs')slide()});
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.push){const m={puT:'train',puF:'food',puW:'weigh'};(S.settings.push||={})[m[t.id]]=t.value===''?null:+t.value;save();render();return}
  if(t.id==='ca'||t.id==='cb')updCmp();
  if(t.id==='nm'){S.settings.name=t.value.trim();save()}
  if(t.id==='snd'){S.settings.sound=t.checked;save()}
@@ -817,6 +896,7 @@ document.addEventListener('submit',e=>{
  const got=checkAch();save();render();if(got.length||lvl(S.xp).L>before)showResult({title:'Вагу записано',before,gains:[['Запис ваги',ex?0:10],...got.map(a=>['Досягнення: '+a.n,30])]})});
 $('#importIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.workouts))throw 0;const pd=d.photoData||{};delete d.photoData;for(const[id,u]of Object.entries(pd)){try{await Store.putPhoto(id,await (await fetch(u)).blob())}catch{}}S={...fresh(),...d,settings:{...fresh().settings,...d.settings}};selDay=dkey();save();render();toast('Дані імпортовано')}catch{toast('Це не файл резервної копії')}};
 addEventListener('resize',()=>{if(tab==='prog')drawWeight()});
+addEventListener('hashchange',()=>{const hv=location.hash.slice(1);if(VIEWS[hv]&&S.settings.onboarded){tab=hv;history.replaceState(null,'',location.pathname+location.search);render();scrollTo(0,0)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R&&!R.paused)onTick()});
 const flush=()=>{if(saveT){clearTimeout(saveT);saveT=null;Store.save(S).catch(()=>{})}};document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',flush);
 
@@ -1055,7 +1135,7 @@ function dayScore(k,n){const x=dayTot(k).k;if(!n||x<800)return 0;const r=x/n.tar
 const scoreTxt=v=>v>0?`у нормі, +${v} XP`:v<0?`перебір, ${v} XP`:'';
 function scoreFood(){const n=nutr();if(!n)return[];S.fscore||={};const t=dkey(),lim=dkey(addDays(new Date(),-7)),out=[];S.fscoreFrom||=t;
  const ks=new Set([...Object.keys(S.food||{}),...Object.keys(S.fscore)]);
- for(const k of ks){if(k>=t||k<lim||k<S.fscoreFrom)continue;const sc=dayScore(k,n),pv=S.fscore[k]??0;if(sc!==pv){S.xp=Math.max(0,S.xp+sc-pv);S.fscore[k]=sc;out.push([k,sc,pv])}}
+ for(const k of ks){if(k>=t||k<lim||k<S.fscoreFrom)continue;const sc=dayScore(k,n),pv=S.fscore[k]??0;if(sc!==pv){S.xp=Math.max(0,S.xp+sc-pv);S.fscore[k]=sc;out.push([k,sc,pv]);note(sc>0?'ok':sc<0?'bad':'info',`Їжа за ${fmtD(k)}: ${sc?scoreTxt(sc):'бали скасовано'}`,sc>0?'День у нормі калорій':sc<0?'Більше за денну норму':'Менше 800 ккал або день змінено','fd'+k)}}
  return out.sort((a,b)=>a[0]<b[0]?1:-1)}
 function scoreToast(ch){if(!ch.length)return;const[k,sc,pv]=ch[0],d=sc-pv,who=k===dkey(addDays(new Date(),-1))?'Вчора':fmtD(k);
  toast(sc?`${who}: ${scoreTxt(sc)}${pv?` (зміна ${d>0?'+':''}${d})`:''}`:`${who}: бали за день скасовано, ${d>0?'+':''}${d} XP`)}
@@ -1319,7 +1399,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='nF')return;e.preventDef
 /* ============ boot ============ */
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!R&&!FC)location.reload()})}}catch{}
 try{navigator.storage?.persist?.()}catch{}
-(async()=>{await detect();let sch=[];try{const d=await Store.load();if(d&&d.v)S={...fresh(),...d,settings:{...fresh().settings,...d.settings}};if(S.settings.onboarded){sch=scoreFood();if(sch.length)save()}}catch{toast('Не вдалося завантажити дані')}render();scoreToast(sch)})();
+(async()=>{await detect();let sch=[];try{const d=await Store.load();if(d&&d.v)S={...fresh(),...d,settings:{...fresh().settings,...d.settings}};if(S.settings.onboarded){sch=scoreFood();if(sch.length)save()}}catch{toast('Не вдалося завантажити дані')}{const hv=location.hash.slice(1);if(VIEWS[hv]){tab=hv;history.replaceState(null,'',location.pathname+location.search)}}render();scoreToast(sch)})();
 }
 </script>
 </body>
